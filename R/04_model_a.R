@@ -28,7 +28,7 @@
 # Random intercept only: two observations per participant cannot identify a
 # random slope for ai_type.
 
-if (!exists("PAPER2_SETUP")) {
+if (!exists("SETUP_DONE")) {
   .p <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
   while (!file.exists(file.path(.p, "R", "_setup.R"))) {
     if (identical(dirname(.p), .p)) stop("Run from inside the repository.")
@@ -36,7 +36,7 @@ if (!exists("PAPER2_SETUP")) {
   }
   source(file.path(.p, "R", "_setup.R"))
 }
-paper2_require_data()
+require_data()
 
 message("04_model_a")
 

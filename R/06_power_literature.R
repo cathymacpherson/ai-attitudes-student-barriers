@@ -134,7 +134,7 @@
 #   in the literature (using this study's own ICC would defeat the purpose
 #   of an anchor independent of the collected data).
 
-if (!exists("PAPER2_SETUP")) {
+if (!exists("SETUP_DONE")) {
   .p <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
   while (!file.exists(file.path(.p, "R", "_setup.R"))) {
     if (identical(dirname(.p), .p)) stop("Run from inside the repository.")
@@ -142,7 +142,7 @@ if (!exists("PAPER2_SETUP")) {
   }
   source(file.path(.p, "R", "_setup.R"))
 }
-# Deliberately no paper2_require_data() call: this file must not touch the
+# Deliberately no require_data() call: this file must not touch the
 # collected analysis frame at any point.
 
 message("06_power_literature")

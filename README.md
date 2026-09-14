@@ -12,7 +12,7 @@ tidy result CSVs and Overleaf-ready LaTeX table fragments.
 ## Run
 
 ```bash
-Rscript run_paper2.R
+Rscript run_analysis.R
 ```
 
 The power analysis (`06_power_literature.R`) is a literature-anchored a
@@ -20,7 +20,7 @@ priori simulation (it uses no collected data) and takes several minutes. To
 skip it while iterating on the models:
 
 ```bash
-RUN_POWER=0 Rscript run_paper2.R
+RUN_POWER=0 Rscript run_analysis.R
 ```
 
 ### Running one step at a time
@@ -33,7 +33,7 @@ repository:
 source("R/04_model_a.R")
 ```
 
-Steps that model the data call `paper2_require_data()`, which sources
+Steps that model the data call `require_data()`, which sources
 `01_load_prepare.R` only if the analysis frames are not already in the
 session.
 
@@ -69,7 +69,7 @@ absent in lme4 1.x.
 
 ## Outputs
 
-Written to `outputs/paper2_r/`: tidy CSVs at the top level, LaTeX table
+Written to `outputs/results/`: tidy CSVs at the top level, LaTeX table
 fragments in `tables/`, figures in `figures/`, and `preview_all_tables.tex`
 for a one-shot compile check of every table.
 
@@ -79,6 +79,6 @@ for a one-shot compile check of every table.
 python3 render_tables.py
 ```
 
-Renders `outputs/paper2_r/tables/*.tex` as a single HTML page
-(`outputs/paper2_r/tables_preview.html`) for viewing without a LaTeX
+Renders `outputs/results/tables/*.tex` as a single HTML page
+(`outputs/results/tables_preview.html`) for viewing without a LaTeX
 toolchain.

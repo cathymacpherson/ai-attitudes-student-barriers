@@ -15,7 +15,7 @@
 # conclusion reflects the SE estimator, not a mismatched multiplicity
 # adjustment on one side only.
 
-if (!exists("PAPER2_SETUP")) {
+if (!exists("SETUP_DONE")) {
   .p <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
   while (!file.exists(file.path(.p, "R", "_setup.R"))) {
     if (identical(dirname(.p), .p)) stop("Run from inside the repository.")
@@ -23,16 +23,16 @@ if (!exists("PAPER2_SETUP")) {
   }
   source(file.path(.p, "R", "_setup.R"))
 }
-paper2_require_data()
+require_data()
 
 if (!exists("model_0_coefficients", envir = globalenv())) {
-  source(file.path(PAPER2_R_DIR, "04_model_0.R"), local = globalenv())
+  source(file.path(R_DIR, "04_model_0.R"), local = globalenv())
 }
 if (!exists("model_severity_coefficients", envir = globalenv())) {
-  source(file.path(PAPER2_R_DIR, "04_model_severity.R"), local = globalenv())
+  source(file.path(R_DIR, "04_model_severity.R"), local = globalenv())
 }
 if (!exists("model_a_coefficients", envir = globalenv())) {
-  source(file.path(PAPER2_R_DIR, "04_model_a.R"), local = globalenv())
+  source(file.path(R_DIR, "04_model_a.R"), local = globalenv())
 }
 
 suppressPackageStartupMessages(library(clubSandwich))

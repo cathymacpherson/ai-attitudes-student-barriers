@@ -2,10 +2,10 @@
 # versus bespoke mental health AI, among university students (self-report).
 #
 # Reads a scored dataset from data/cleaned_scored_data.csv and writes tidy
-# result CSVs plus Overleaf-ready LaTeX table fragments to outputs/paper2_r/.
+# result CSVs plus Overleaf-ready LaTeX table fragments to outputs/results/.
 #
 # Run the whole pipeline from the repository root:
-#   Rscript run_paper2.R
+#   Rscript run_analysis.R
 #
 # Individual steps can also be run on their own, from any directory inside the
 # repository, because each one sets up the session if it has not been set up

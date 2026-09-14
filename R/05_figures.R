@@ -15,7 +15,7 @@
 # severity (H2) either: every effect there is null, so a plot would show
 # nothing a table doesn't already say.
 
-if (!exists("PAPER2_SETUP")) {
+if (!exists("SETUP_DONE")) {
   .p <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
   while (!file.exists(file.path(.p, "R", "_setup.R"))) {
     if (identical(dirname(.p), .p)) stop("Run from inside the repository.")
@@ -23,12 +23,12 @@ if (!exists("PAPER2_SETUP")) {
   }
   source(file.path(.p, "R", "_setup.R"))
 }
-paper2_require_data()
+require_data()
 
 # Each model's results are needed, not just the scored data. Sourced only if
 # this is a fresh session.
 if (!exists("model_0_main_effects", envir = globalenv())) {
-  source(file.path(PAPER2_R_DIR, "04_model_0.R"), local = globalenv())
+  source(file.path(R_DIR, "04_model_0.R"), local = globalenv())
 }
 
 suppressPackageStartupMessages(library(ggplot2))
@@ -48,7 +48,7 @@ COLOUR_BESPOKE <- "#EB6834"
 
 # "Times", not "Times New Roman": the renderer used to build the figures
 # does not recognise the latter as an installed family name.
-paper2_fig_theme <- ggplot2::theme_minimal(base_size = 12, base_family = "Times") +
+fig_theme <- ggplot2::theme_minimal(base_size = 12, base_family = "Times") +
   ggplot2::theme(
     legend.position = "bottom",
     panel.grid = ggplot2::element_blank(),
@@ -60,7 +60,7 @@ paper2_fig_theme <- ggplot2::theme_minimal(base_size = 12, base_family = "Times"
 # Saves both a vector copy (Overleaf/print) and a PNG (viewing without a PDF
 # reader), and registers both with the stale-output tracker so a figure that
 # stops being generated is removed rather than left behind.
-save_paper2_figure <- function(plot, name, width, height) {
+save_figure <- function(plot, name, width, height) {
   for (ext in c("pdf", "png")) {
     path <- file.path(FIG_DIR, paste0(name, ".", ext))
     ggplot2::ggsave(path, plot, width = width, height = height, units = "in", dpi = 300)
@@ -104,9 +104,9 @@ fig1 <- ggplot2::ggplot(
     x = expression(paste("Coefficient (", italic(b), "): Yes - No")),
     y = NULL, colour = NULL, shape = NULL
   ) +
-  paper2_fig_theme
+  fig_theme
 
-save_paper2_figure(fig1, "model_0_predictors", width = 9, height = 3.5)
+save_figure(fig1, "model_0_predictors", width = 9, height = 3.5)
 
 # ---- Figures 2-3: does the bespoke-vs-general gap close as barriers increase? --
 # Refits the interaction model per outcome x BACE component (04_model_a.R
@@ -174,18 +174,18 @@ bace_interaction_plot <- function(predictions) {
       x = "BACE component score (0-3)", y = "Predicted score (1-7)",
       colour = NULL, fill = NULL
     ) +
-    paper2_fig_theme
+    fig_theme
 }
 
 core_predictions <- bace_interaction_predictions(c("total", "stigma", "practical"))
 fig2 <- bace_interaction_plot(core_predictions)
-save_paper2_figure(fig2, "model_a_bace_interaction", width = 10, height = 6)
+save_figure(fig2, "model_a_bace_interaction", width = 10, height = 6)
 
 exploratory_predictions <- bace_interaction_predictions(
   c("instrumental", "attitudinal", "label_avoidance")
 )
 fig3 <- bace_interaction_plot(exploratory_predictions)
-save_paper2_figure(fig3, "model_a_bace_interaction_exploratory", width = 10, height = 6)
+save_figure(fig3, "model_a_bace_interaction_exploratory", width = 10, height = 6)
 
 message("  wrote 3 figures (pdf + png) to ", sub(
   paste0("^", normalizePath(ROOT, winslash = "/"), "/"), "",
