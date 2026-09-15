@@ -31,7 +31,7 @@ FIG_DIR <- file.path(OUT_DIR, "figures")
 # Self-report only: two parent/carer respondents report on a child, a
 # different population and questionnaire target, and are too few (n = 2) to
 # analyse on their own.
-DROP_SONA_PARENTS <- TRUE
+DROP_PARENT_RESPONDENTS <- TRUE
 
 # BACE (Barriers to Access to Care Evaluation) is shown only to respondents
 # who reported ever having a mental health concern -- Qualtrics skip logic,

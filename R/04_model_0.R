@@ -201,7 +201,7 @@ write_result_csv(model_0_slopes, "04_model_0_simple_slopes")
 # coefficient), and collapsing them into ordinary coefficient rows would risk
 # a reader mistaking the interaction row for the population-averaged effect,
 # or vice versa. The group-header-row convention matches the demographic
-# tables' own block-labelling (r/R/03_descriptives.R, r2/R/03_descriptives.R).
+# tables' own block-labelling (03_descriptives.R).
 
 group_header <- function(label) {
   data.frame(Outcome = label, Predictor = "", b = "", ci = "", t = "", df = "",

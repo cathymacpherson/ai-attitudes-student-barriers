@@ -31,7 +31,7 @@ source(file.path(script_dir, "R", "_setup.R"))
 message("Analysis pipeline")
 message("  root:    ", ROOT)
 message("  outputs: ", OUT_DIR)
-message("  sample:  SONA, self-report only",
+message("  sample:  self-report only",
         if (RESTRICT_TO_CONCERN_REPORTERS) " (restricted to concern-reporters)" else " (full sample)")
 
 STEPS <- c("01_load_prepare", "02_reliability", "03_descriptives",

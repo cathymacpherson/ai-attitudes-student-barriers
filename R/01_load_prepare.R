@@ -1,7 +1,7 @@
 # Build the analysis frames from the scored dataset.
 #
 # Produces two objects:
-#   participants -- one row per SONA self-report participant (covariates, BACE)
+#   participants -- one row per self-report participant (covariates, BACE)
 #   long         -- two rows per participant (one per AI tool type), with the
 #                   eight ATAMHS subscale scores
 
@@ -20,15 +20,13 @@ raw <- utils::read.csv(DATA_FILE, stringsAsFactors = FALSE, check.names = FALSE)
 
 # ---- Sample selection --------------------------------------------------------
 
-is_sona <- tolower(trimws(as.character(raw$source))) == "sona"
 is_self <- tolower(trimws(as.character(raw$participant_type))) == "self"
-n_sona_total <- sum(is_sona)
-n_sona_parents <- sum(is_sona & !is_self)
+n_parents <- sum(!is_self)
 
-keep <- if (DROP_SONA_PARENTS) is_sona & is_self else is_sona
+keep <- if (DROP_PARENT_RESPONDENTS) is_self else rep(TRUE, nrow(raw))
 raw_p <- raw[keep, , drop = FALSE]
 
-message("  SONA respondents: ", n_sona_total, " (", n_sona_parents,
+message("  respondents: ", nrow(raw), " (", n_parents,
         " parent/carer respondents excluded, self-report only)")
 
 # ---- Sample selection flow table --------------------------------------------
@@ -39,10 +37,9 @@ flow <- list()
 add_step <- function(label, n) {
   flow[[length(flow) + 1L]] <<- data.frame(step = label, n = n, stringsAsFactors = FALSE)
 }
-add_step("Cleaned and scored dataset (all sources)", nrow(raw))
-add_step("Restricted to SONA respondents", n_sona_total)
-if (DROP_SONA_PARENTS) {
-  add_step("Excluded SONA parent/carer respondents", n_sona_total - n_sona_parents)
+add_step("Cleaned and scored dataset", nrow(raw))
+if (DROP_PARENT_RESPONDENTS) {
+  add_step("Excluded parent/carer respondents", nrow(raw) - n_parents)
 }
 
 participants <- data.frame(
@@ -165,7 +162,7 @@ participants$reported_concern <- factor(
 # Two single-item 1-10 self-rated severity measures, shown only to respondents
 # reporting a concern (Qualtrics skip logic -- NA here already means "not
 # asked", with no extra gating needed, unlike sought_support/unmet_need
-# below). parse_likert (r/R/utils.R) rather than as.numeric: Qualtrics labels
+# below). parse_likert (R/utils.R) rather than as.numeric: Qualtrics labels
 # the endpoints ("1 - Not at all", "10 - Extremely"), and plain as.numeric()
 # would silently drop both to NA.
 
