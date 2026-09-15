@@ -271,18 +271,9 @@ sample_flow <- rbind(
     stringsAsFactors = FALSE
   )
 )
+# Numbers are still computed and saved (00_sample_flow.csv) for reference;
+# no sample_flow.tex table is written.
 write_result_csv(sample_flow, "00_sample_flow")
-
-write_apa_table(
-  data.frame(Step = sample_flow$step, n = sample_flow$n, stringsAsFactors = FALSE),
-  file = file.path(TEX_DIR, "sample_flow.tex"),
-  caption = "Sample selection for the present analyses",
-  label = "tab:sample-flow",
-  align = "lr",
-  header = c("Step", "$n$"),
-  escape = TRUE,
-  note = "SONA (psychology undergraduate) respondents, self-report only."
-)
 
 message("  participants: ", nrow(participants))
 message("  long rows: ", nrow(long))
