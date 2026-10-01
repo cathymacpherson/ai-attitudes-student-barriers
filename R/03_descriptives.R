@@ -1,4 +1,5 @@
-# Sample characteristics, ATAMHS descriptives, and BACE x ATAMHS correlations.
+# Sample characteristics, ATAMHS descriptives, BACE intercorrelations, and
+# BACE x ATAMHS correlations.
 # BACE descriptives live in 02_reliability.R instead (combined with BACE
 # reliability into one table).
 
@@ -542,4 +543,61 @@ write_apa_table(
   note = "None of these effects reached significance."
 )
 
-message("  wrote demographics, ATAMHS descriptives and BACE x ATAMHS correlations")
+# ---- BACE intercorrelations --------------------------------------------------
+# How far the six BACE components are distinguishable from one another in
+# this sample. Model A fits each component in its own model, so a result that
+# holds "across components" is only as much corroboration as the components
+# are separable: total contains both of its own subscales by construction,
+# and the exploratory regroupings are drawn from the same items again.
+# Pairwise-complete, matching the BACE reliability helpers (R/utils.R):
+# "Not applicable" is a valid BACE response and listwise deletion would drop
+# respondents inconsistently across components of different lengths.
+
+bace_cor <- stats::cor(participants[, bace_vars], use = "pairwise.complete.obs")
+
+# Lower triangle only -- the matrix is symmetric, and a full square invites
+# reading the same coefficient twice.
+bace_cor_rows <- list()
+last_exploratory <- NA
+for (i in seq_along(bace_vars)) {
+  if (!identical(bace_exploratory[[i]], last_exploratory)) {
+    group_label <- if (bace_exploratory[[i]]) "Exploratory BACE subscales" else "Original BACE subscales"
+    bace_cor_rows[[length(bace_cor_rows) + 1L]] <- as.data.frame(
+      c(list(Component = group_label),
+        stats::setNames(as.list(rep("", length(bace_vars))), paste0("c", seq_along(bace_vars)))),
+      stringsAsFactors = FALSE
+    )
+    last_exploratory <- bace_exploratory[[i]]
+  }
+  cells <- vapply(seq_along(bace_vars), function(j) {
+    if (j > i) "" else if (j == i) "--" else fmt_num(bace_cor[i, j], 2)
+  }, character(1))
+  bace_cor_rows[[length(bace_cor_rows) + 1L]] <- as.data.frame(
+    c(list(Component = sprintf("\\quad %d. %s", i, bace_short_labels[[i]])),
+      stats::setNames(as.list(cells), paste0("c", seq_along(bace_vars)))),
+    stringsAsFactors = FALSE
+  )
+}
+bace_cor_table <- do.call(rbind, bace_cor_rows)
+
+write_result_csv(
+  data.frame(component = bace_short_labels, bace_cor, row.names = NULL,
+             stringsAsFactors = FALSE),
+  "03_bace_intercorrelations"
+)
+
+write_apa_table(
+  bace_cor_table,
+  file = file.path(TEX_DIR, "bace_intercorrelations.tex"),
+  caption = "Intercorrelations among the BACE components",
+  label = "tab:bace-intercorrelations",
+  align = paste0("l", strrep("r", length(bace_vars))),
+  header = c("Component", as.character(seq_along(bace_vars))),
+  note = paste0(
+    "Pairwise-complete correlations. Column numbers correspond to the ",
+    "numbered components in the first column."
+  )
+)
+
+message("  wrote demographics, ATAMHS descriptives, BACE intercorrelations ",
+        "and BACE x ATAMHS correlations")

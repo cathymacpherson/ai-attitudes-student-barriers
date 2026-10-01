@@ -20,6 +20,7 @@ TABLE_ORDER = [
     "bace_subscales.tex",
     "atamhs_reliability.tex",
     "atamhs_descriptives.tex",
+    "bace_intercorrelations.tex",
     "midpoint_comparison.tex",
     "tool_type_overall.tex",
     "correlations_bace_atamhs.tex",

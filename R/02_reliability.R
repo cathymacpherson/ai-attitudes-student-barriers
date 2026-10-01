@@ -27,6 +27,12 @@ rel_rows <- list()
 for (key in names(BACE_SUBSCALES)) {
   spec <- BACE_SUBSCALES[[key]]
   m <- item_matrix(raw_p, "bace_s", spec$items, reverse = FALSE, scale_max = BACE_SCALE_MAX)
+  # Observed range and the share of the sample at the low end of the 0--3
+  # scale. A barriers measure on which most of a sample scores "not at all"
+  # or "a little" has little variance left to relate to anything, so these
+  # columns bound how much any BACE association in this sample could show.
+  score <- participants[[paste0("bace_", key)]]
+  score <- score[!is.na(score)]
   rel_rows[[length(rel_rows) + 1L]] <- data.frame(
     scale = spec$label, short_label = spec$short_label, exploratory = spec$exploratory,
     n_items = length(spec$items),
@@ -38,6 +44,10 @@ for (key in names(BACE_SUBSCALES)) {
     # below.
     n = sum(!is.na(participants[[paste0("bace_", key)]])),
     Mean_SD = mean_sd(participants[[paste0("bace_", key)]], 2),
+    observed_min = min(score),
+    observed_max = max(score),
+    pct_at_most_1 = 100 * mean(score <= 1),
+    pct_at_least_2 = 100 * mean(score >= 2),
     alpha = cronbach_alpha(m),
     mean_inter_item_r = mean_inter_item_r(m),
     stringsAsFactors = FALSE
@@ -55,7 +65,8 @@ for (i in seq_len(nrow(bace_reliability))) {
   if (!identical(bace_reliability$exploratory[i], last_exploratory)) {
     group_label <- if (bace_reliability$exploratory[i]) "Exploratory BACE subscales" else "Original BACE subscales"
     bace_table_rows[[length(bace_table_rows) + 1L]] <- data.frame(
-      Scale = group_label, Items = "", Mean_SD = "", alpha = "", r = "",
+      Scale = group_label, Items = "", Mean_SD = "", Range = "",
+      pct_at_most_1 = "", pct_at_least_2 = "", alpha = "", r = "",
       stringsAsFactors = FALSE
     )
     last_exploratory <- bace_reliability$exploratory[i]
@@ -64,6 +75,10 @@ for (i in seq_len(nrow(bace_reliability))) {
     Scale = paste0("\\quad ", bace_reliability$short_label[i]),
     Items = bace_reliability$n_items[i],
     Mean_SD = bace_reliability$Mean_SD[i],
+    Range = sprintf("%s--%s", fmt_num(bace_reliability$observed_min[i], 2),
+                    fmt_num(bace_reliability$observed_max[i], 2)),
+    pct_at_most_1 = fmt_num(bace_reliability$pct_at_most_1[i], 1),
+    pct_at_least_2 = fmt_num(bace_reliability$pct_at_least_2[i], 1),
     alpha = fmt_num(bace_reliability$alpha[i], 2),
     r = fmt_num(bace_reliability$mean_inter_item_r[i], 2),
     stringsAsFactors = FALSE
@@ -76,8 +91,10 @@ write_apa_table(
   file = file.path(TEX_DIR, "bace_subscales.tex"),
   caption = "BACE subscale descriptive statistics and internal consistency",
   label = "tab:bace-subscales",
-  align = "lrrrr",
-  header = c("Scale", "Items", "$M$ ($SD$)", "$\\alpha$", "Mean inter-item $r$"),
+  align = "lrrcrrrr",
+  size = "\\small",
+  header = c("Scale", "Items", "$M$ ($SD$)", "Range", "\\% $\\leq 1$",
+             "\\% $\\geq 2$", "$\\alpha$", "Mean inter-item $r$"),
   note = paste0(
     "Scored 0--", BACE_SCALE_MAX, "; higher scores indicate more barriers. ",
     "$\\alpha$ = Cronbach's alpha; $r$ = mean inter-item correlation."
@@ -117,6 +134,60 @@ for (tool_key in names(TOOLS)) {
 atamhs_reliability <- do.call(rbind, atamhs_rel_rows)
 write_result_csv(atamhs_reliability, "02_atamhs_reliability")
 
+# ---- Reliability of the bespoke-minus-general difference ---------------------
+# Every tool-type x predictor interaction in this paper (Models 0, severity
+# and A) is, for a two-level within-participant factor, a model of the
+# bespoke-minus-general difference. So the reliability of that difference --
+# not of either component subscale -- is what bounds those interaction terms.
+#
+# Two highly correlated measures leave little reliable variance in their
+# difference: the true-score variances largely cancel while the error
+# variances add. The classical expression (Lord & Novick, 1968) is
+#
+#   r_dd = (r_1 s_1^2 + r_2 s_2^2 - 2 r_12 s_1 s_2) /
+#          (s_1^2 + s_2^2 - 2 r_12 s_1 s_2)
+#
+# with r_1, r_2 the component reliabilities (Spearman-Brown, above), s_1, s_2
+# their SDs, and r_12 the correlation between the two tool-type ratings.
+# Computed on complete pairs only, so the SDs and r_12 describe one sample.
+diff_rel_rows <- list()
+for (key in MODEL_OUTCOMES) {
+  spec <- SUBSCALES[[key]]
+  d <- long[, c("participant_id", "ai_type", key)]
+  gen <- d[d$ai_type == TOOLS$gen, c("participant_id", key)]
+  besp <- d[d$ai_type == TOOLS$besp, c("participant_id", key)]
+  paired <- merge(gen, besp, by = "participant_id", suffixes = c("_gen", "_besp"))
+  paired <- paired[stats::complete.cases(paired), , drop = FALSE]
+
+  g <- paired[[paste0(key, "_gen")]]
+  b <- paired[[paste0(key, "_besp")]]
+  s_gen <- stats::sd(g)
+  s_besp <- stats::sd(b)
+  r_tools <- stats::cor(g, b)
+  r_gen <- atamhs_reliability$estimate[
+    atamhs_reliability$subscale_key == key & atamhs_reliability$ai_type == TOOLS$gen]
+  r_besp <- atamhs_reliability$estimate[
+    atamhs_reliability$subscale_key == key & atamhs_reliability$ai_type == TOOLS$besp]
+
+  denominator <- s_gen^2 + s_besp^2 - 2 * r_tools * s_gen * s_besp
+  diff_rel_rows[[length(diff_rel_rows) + 1L]] <- data.frame(
+    subscale = spec$label, subscale_key = key,
+    n = nrow(paired),
+    sd_general = s_gen, sd_bespoke = s_besp, sd_difference = stats::sd(b - g),
+    r_general = r_gen, r_bespoke = r_besp, r_tools = r_tools,
+    reliability_difference =
+      (r_gen * s_gen^2 + r_besp * s_besp^2 - 2 * r_tools * s_gen * s_besp) / denominator,
+    stringsAsFactors = FALSE
+  )
+}
+atamhs_difference_reliability <- do.call(rbind, diff_rel_rows)
+write_result_csv(atamhs_difference_reliability, "02_atamhs_difference_reliability")
+
+diff_order <- match(
+  atamhs_reliability$subscale_key[atamhs_reliability$ai_type == TOOLS$gen],
+  atamhs_difference_reliability$subscale_key
+)
+
 write_apa_table(
   data.frame(
     Subscale = atamhs_reliability$subscale[atamhs_reliability$ai_type == "General-purpose AI"],
@@ -125,22 +196,29 @@ write_apa_table(
     gen_r = fmt_num(atamhs_reliability$estimate[atamhs_reliability$ai_type == "General-purpose AI"], 2),
     besp_n = atamhs_reliability$n_complete[atamhs_reliability$ai_type == "Bespoke AI"],
     besp_r = fmt_num(atamhs_reliability$estimate[atamhs_reliability$ai_type == "Bespoke AI"], 2),
+    # Matched on subscale_key rather than relying on both tables having been
+    # built in the same row order.
+    r_tools = fmt_num(atamhs_difference_reliability$r_tools[diff_order], 2),
+    r_dd = fmt_num(atamhs_difference_reliability$reliability_difference[diff_order], 2),
     stringsAsFactors = FALSE
   ),
   file = file.path(TEX_DIR, "atamhs_reliability.tex"),
   caption = "Internal consistency of the ATAMHS attitudes and behavioural intentions subscales",
   label = "tab:atamhs-reliability",
-  align = "lrrrrr",
+  align = "lrrrrrrr",
   header = paste(
     "Subscale & Items &",
-    "\\multicolumn{2}{c}{General-purpose AI} & \\multicolumn{2}{c}{Bespoke AI} \\\\",
-    "\\cmidrule(lr){3-4} \\cmidrule(lr){5-6}",
-    " & & $n$ & $r_{SB}$ & $n$ & $r_{SB}$"
+    "\\multicolumn{2}{c}{General-purpose AI} & \\multicolumn{2}{c}{Bespoke AI} &",
+    "\\multicolumn{2}{c}{Bespoke $-$ general} \\\\",
+    "\\cmidrule(lr){3-4} \\cmidrule(lr){5-6} \\cmidrule(lr){7-8}",
+    " & & $n$ & $r_{SB}$ & $n$ & $r_{SB}$ & $r_{12}$ & $r_{dd}$"
   ),
   note = paste0(
     "$r_{SB}$ = Spearman-Brown coefficient, reported for these two-item ",
     "subscales in place of Cronbach's alpha, which is unstable at two items. ",
-    "$n$ is the number of respondents with both items answered."
+    "$n$ is the number of respondents with both items answered. ",
+    "$r_{12}$ = correlation between the two tool-type ratings; ",
+    "$r_{dd}$ = reliability of their difference."
   )
 )
 
