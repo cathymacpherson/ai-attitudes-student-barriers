@@ -35,7 +35,8 @@ message("  sample:  self-report only",
         if (RESTRICT_TO_CONCERN_REPORTERS) " (restricted to concern-reporters)" else " (full sample)")
 
 STEPS <- c("01_load_prepare", "02_reliability", "03_descriptives",
-           "04_model_0", "04_model_severity", "04_model_a", "06_power_literature",
+           "04_model_0", "04_model_severity", "04_model_a",
+           "04_model_a_equivalence", "06_power_literature",
            "07_diagnostics", "05_figures")
 
 # 06_power_literature simulates tens of thousands of model refits, run in

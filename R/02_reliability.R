@@ -27,10 +27,13 @@ rel_rows <- list()
 for (key in names(BACE_SUBSCALES)) {
   spec <- BACE_SUBSCALES[[key]]
   m <- item_matrix(raw_p, "bace_s", spec$items, reverse = FALSE, scale_max = BACE_SCALE_MAX)
-  # Observed range and the share of the sample at the low end of the 0--3
-  # scale. A barriers measure on which most of a sample scores "not at all"
-  # or "a little" has little variance left to relate to anything, so these
-  # columns bound how much any BACE association in this sample could show.
+  # Observed range, and the sample split into three bands of the 0--3 scale.
+  # Subscale scores are item means, so they are continuous: the bands are
+  # [0, 1], (1, 2) and [2, 3], and are reported as a partition (they sum to
+  # 100%) rather than as two tails, which read misleadingly as complementary.
+  # A barriers measure on which most of a sample scores "not at all" or "a
+  # little" has little variance left to relate to anything, so this split
+  # bounds how much any BACE association in this sample could show.
   score <- participants[[paste0("bace_", key)]]
   score <- score[!is.na(score)]
   rel_rows[[length(rel_rows) + 1L]] <- data.frame(
@@ -47,6 +50,7 @@ for (key in names(BACE_SUBSCALES)) {
     observed_min = min(score),
     observed_max = max(score),
     pct_at_most_1 = 100 * mean(score <= 1),
+    pct_between_1_2 = 100 * mean(score > 1 & score < 2),
     pct_at_least_2 = 100 * mean(score >= 2),
     alpha = cronbach_alpha(m),
     mean_inter_item_r = mean_inter_item_r(m),
@@ -66,7 +70,8 @@ for (i in seq_len(nrow(bace_reliability))) {
     group_label <- if (bace_reliability$exploratory[i]) "Exploratory BACE subscales" else "Original BACE subscales"
     bace_table_rows[[length(bace_table_rows) + 1L]] <- data.frame(
       Scale = group_label, Items = "", Mean_SD = "", Range = "",
-      pct_at_most_1 = "", pct_at_least_2 = "", alpha = "", r = "",
+      pct_at_most_1 = "", pct_between_1_2 = "", pct_at_least_2 = "",
+      alpha = "", r = "",
       stringsAsFactors = FALSE
     )
     last_exploratory <- bace_reliability$exploratory[i]
@@ -78,6 +83,7 @@ for (i in seq_len(nrow(bace_reliability))) {
     Range = sprintf("%s--%s", fmt_num(bace_reliability$observed_min[i], 2),
                     fmt_num(bace_reliability$observed_max[i], 2)),
     pct_at_most_1 = fmt_num(bace_reliability$pct_at_most_1[i], 1),
+    pct_between_1_2 = fmt_num(bace_reliability$pct_between_1_2[i], 1),
     pct_at_least_2 = fmt_num(bace_reliability$pct_at_least_2[i], 1),
     alpha = fmt_num(bace_reliability$alpha[i], 2),
     r = fmt_num(bace_reliability$mean_inter_item_r[i], 2),
@@ -91,12 +97,15 @@ write_apa_table(
   file = file.path(TEX_DIR, "bace_subscales.tex"),
   caption = "BACE subscale descriptive statistics and internal consistency",
   label = "tab:bace-subscales",
-  align = "lrrcrrrr",
+  align = "lrrcrrrrr",
   size = "\\small",
-  header = c("Scale", "Items", "$M$ ($SD$)", "Range", "\\% $\\leq 1$",
-             "\\% $\\geq 2$", "$\\alpha$", "Mean inter-item $r$"),
+  header = c("Scale", "Items", "$M$ ($SD$)", "Range", "\\% $\\leq$ 1",
+             "\\% 1--2", "\\% $\\geq$ 2", "$\\alpha$",
+             "Mean inter-item $r$"),
   note = paste0(
     "Scored 0--", BACE_SCALE_MAX, "; higher scores indicate more barriers. ",
+    "Scores are item means, so the three percentage columns partition the ",
+    "sample and sum to 100\\%. ",
     "$\\alpha$ = Cronbach's alpha; $r$ = mean inter-item correlation."
   )
 )

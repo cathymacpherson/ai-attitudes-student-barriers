@@ -73,12 +73,55 @@ MODEL_A_OUTCOMES <- MODEL_OUTCOMES
 TOOLS <- list(gen = "General-purpose AI", besp = "Bespoke AI")
 AI_TYPE_LEVELS <- c("General-purpose AI", "Bespoke AI")
 
+# ---- Measure: direct bespoke-versus-general comparison item -----------------
+#
+# Survey section (vii), asked once at the very end, after both ATAMHS blocks:
+# "Compared with general-purpose AI tools (such as ChatGPT), how comfortable
+# would you feel using AI tools specifically designed for mental health care?"
+# Rated 1 (much less comfortable) to 5 (much more comfortable), with 3 ("about
+# the same") the no-preference midpoint.
+#
+# This is the one place a respondent compares the two tool types in a single
+# judgement. Everywhere else in the paper the comparison is inferred from two
+# separately rated blocks, so this item tests the same question with a
+# different question format rather than adding a new construct.
+COMPARISON_SCALE_MIDPOINT <- 3
+COMPARISON_LABELS <- c(
+  "Much less comfortable", "Slightly less comfortable", "About the same",
+  "Slightly more comfortable", "Much more comfortable"
+)
+
 # ---- Measures: BACE (Barriers to Access to Care Evaluation) -----------------
 #
 # Self-report version. Mean of available items (not a sum), per Clement et
 # al. (2012); no reverse-scored items. Scores are read pre-computed from
 # cleaned_scored_data.csv in 01_load_prepare.R; the item lists below are
 # needed only for the reliability check in 02_reliability.R.
+
+# ---- Equivalence (TOST) benchmarks ------------------------------------------
+#
+# Smallest effects of interest for the equivalence tests in
+# R/04_model_a_equivalence.R, as correlations. These are deliberately the same
+# published stigma-to-AI-attitude effects the a priori power analysis is
+# anchored to, so that "powered to detect it" and "able to reject it" refer to
+# one set of numbers rather than two.
+#
+# R/06_power_literature.R still carries its own copy of these inside
+# HYPOTHESES. It is not refactored to read this constant because any edit to
+# that file reruns a ~15-minute Monte Carlo simulation; instead the
+# equivalence step cross-checks the two against the power analysis's own
+# output CSV and warns if they have drifted apart.
+EQUIVALENCE_BENCHMARKS <- list(
+  list(key = "barriers_primary", r = 0.36,
+       label = "Help-seeking self-stigma (primary)",
+       source = "Hoffman et al. (2024)"),
+  list(key = "barriers_moderate", r = 0.20,
+       label = "Social stigma",
+       source = "Li et al. (2024)"),
+  list(key = "barriers_conservative", r = 0.09,
+       label = "Self-stigma (conservative)",
+       source = "Li et al. (2024)")
+)
 
 BACE_SCALE_MAX <- 3
 # exploratory = FALSE for total/stigma/practical: the published BACE

@@ -18,6 +18,12 @@ def convert_math(inner):
     inner = inner.replace("\\Delta", "\u0394").replace("\\chi", "\u03c7")
     inner = inner.replace("\\alpha", "\u03b1").replace("\\times", "\u00d7")
     inner = inner.replace("\\beta", "\u03b2")
+    inner = inner.replace("\\leq", "\u2264").replace("\\geq", "\u2265")
+    inner = inner.replace("\\rightarrow", "\u2192")
+    # \sqrt{x} has no plain-text equivalent that stays readable; an overline
+    # on the radicand is what makes the extent of the root unambiguous.
+    inner = re.sub(r"\\sqrt\{([^}]*)\}",
+                   "\u221a" + r'<span class="radicand">\1</span>', inner)
     inner = re.sub(r"\^\{([^}]*)\}", r"<sup>\1</sup>", inner)
     inner = re.sub(r"\^(\S)", r"<sup>\1</sup>", inner)
     inner = re.sub(r"_\{([^}]*)\}", r"<sub>\1</sub>", inner)
@@ -197,6 +203,7 @@ PAGE_TEMPLATE = """<!doctype html>
   tbody tr:last-child td {{ border-bottom: 2px solid var(--fg); }}
   tr.category-row td:first-child {{ font-weight: 600; }}
   .indent {{ display: inline-block; width: 1.5em; }}
+  .radicand {{ border-top: 1px solid currentColor; padding: 0 0.15em; }}
   .note {{ color: var(--muted); font-size: 0.85rem; max-width: 70ch; white-space: normal; }}
   .note i {{ color: var(--fg); }}
   code {{ font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; }}

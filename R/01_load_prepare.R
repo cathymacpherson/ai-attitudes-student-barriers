@@ -117,6 +117,12 @@ participants$ai_mh_use <- factor(
   levels = c("No", "Yes")
 )
 
+# Direct bespoke-versus-general comparison item (see 00_config.R). One
+# response per participant rather than one per tool type, so it stays on
+# `participants` and never enters `long`. parse_likert() returns NA for
+# "Prefer not to say", which carries no numeric prefix.
+participants$comfort <- parse_likert(raw_p$attn_comp_s)
+
 participants$education <- map_scores(raw_p$demo_education, EDUCATION_SCORES)
 
 # EDUCATION_SCORES has no "Prefer not to say" entry (it's not an ordinal

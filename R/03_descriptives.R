@@ -447,6 +447,87 @@ message("  tool type overall: ", paste(
   collapse = "; "
 ))
 
+# ---- Direct comparison item -------------------------------------------------
+# The tool-type contrast above is inferred from two separately rated ATAMHS
+# blocks. This item asks for the same comparison directly, in one judgement,
+# so it tests the bespoke-versus-general preference with a different question
+# format rather than re-using the same ratings.
+#
+# Tested against the scale's own no-preference midpoint ("about the same"),
+# mirroring how attitudes and intentions are tested against the ATAMHS
+# midpoint above. A one-sample t test treats the five ordered categories as
+# interval; the Wilcoxon signed-rank test is recorded alongside it in the CSV
+# as a distribution-free check that does not rest on that assumption.
+
+comparison <- participants$comfort
+comparison_answered <- comparison[!is.na(comparison)]
+
+comparison_test <- stats::t.test(comparison_answered, mu = COMPARISON_SCALE_MIDPOINT)
+comparison_wilcox <- suppressWarnings(stats::wilcox.test(
+  comparison_answered, mu = COMPARISON_SCALE_MIDPOINT, exact = FALSE
+))
+
+comparison_summary <- data.frame(
+  n_total = length(comparison),
+  n_answered = length(comparison_answered),
+  mean = mean(comparison_answered),
+  sd = stats::sd(comparison_answered),
+  ci95_low = comparison_test$conf.int[1],
+  ci95_high = comparison_test$conf.int[2],
+  t = unname(comparison_test$statistic),
+  df = unname(comparison_test$parameter),
+  p = comparison_test$p.value,
+  d = (mean(comparison_answered) - COMPARISON_SCALE_MIDPOINT) / stats::sd(comparison_answered),
+  wilcox_V = unname(comparison_wilcox$statistic),
+  wilcox_p = comparison_wilcox$p.value,
+  # Over everyone shown the item, matching the distribution table's
+  # denominator, so a percentage quoted in prose cannot disagree with the
+  # same percentage read off the table.
+  pct_below_midpoint = 100 * sum(comparison < COMPARISON_SCALE_MIDPOINT, na.rm = TRUE) / length(comparison),
+  pct_at_midpoint = 100 * sum(comparison == COMPARISON_SCALE_MIDPOINT, na.rm = TRUE) / length(comparison),
+  pct_above_midpoint = 100 * sum(comparison > COMPARISON_SCALE_MIDPOINT, na.rm = TRUE) / length(comparison),
+  stringsAsFactors = FALSE
+)
+write_result_csv(comparison_summary, "03_comparison_item_summary")
+
+# Percentages are over everyone shown the item (the whole sample), so the
+# non-responding category is visible rather than silently dropped -- the same
+# convention the demographic tables use.
+comparison_counts <- vapply(seq_along(COMPARISON_LABELS),
+                            function(i) sum(comparison == i, na.rm = TRUE), integer(1))
+comparison_distribution <- data.frame(
+  response = c(COMPARISON_LABELS, "Prefer not to say / missing"),
+  n = c(comparison_counts, sum(is.na(comparison))),
+  stringsAsFactors = FALSE
+)
+comparison_distribution$percent <- 100 * comparison_distribution$n / length(comparison)
+write_result_csv(comparison_distribution, "03_comparison_item_distribution")
+
+write_apa_table(
+  data.frame(
+    Response = comparison_distribution$response,
+    n = comparison_distribution$n,
+    pct = fmt_num(comparison_distribution$percent, 1),
+    stringsAsFactors = FALSE
+  ),
+  file = file.path(TEX_DIR, "comparison_item.tex"),
+  caption = paste0(
+    "Direct comparison of bespoke with general-purpose AI tools: ",
+    "comfort using a tool designed specifically for mental health care"
+  ),
+  label = "tab:comparison-item",
+  align = "lrr",
+  header = c("Response", "$n$", "\\%"),
+  note = paste0(
+    "Rated 1 (\\textit{much less comfortable}) to 5 (\\textit{much more ",
+    "comfortable}); 3 = \\textit{about the same}."
+  )
+)
+
+message(sprintf("  comparison item: M = %.2f (SD %.2f), n = %d; %.1f%% favour bespoke, %.1f%% general",
+                comparison_summary$mean, comparison_summary$sd, comparison_summary$n_answered,
+                comparison_summary$pct_above_midpoint, comparison_summary$pct_below_midpoint))
+
 # ---- BACE x ATAMHS correlations ----------------------------------------------
 # Computed per AI type, since perceptions are measured separately for each,
 # but printed as one combined table (below the loop). Attitudes and
