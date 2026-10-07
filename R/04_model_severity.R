@@ -53,8 +53,8 @@ SEVERITY_TERM <- c(
   interference = "mhs_interference_c"
 )
 SEVERITY_LABEL <- c(
-  distress     = "Distress from mental health difficulty",
-  interference = "Interference with daily life"
+  distress     = "Distress",
+  interference = "Interference"
 )
 
 coef_rows <- list()
@@ -263,3 +263,141 @@ if (any(model_severity_fits$singular, na.rm = TRUE)) {
     collapse = ", "
   ))
 }
+
+# ---- Exploratory: does severity's effect depend on prior AI use? -------------
+# Li, Peng & Rheu (2024) report that distress predicts chatbot-use intentions
+# specifically AMONG those who have not yet used one. The H2 models above test
+# severity marginally, which cannot speak to that conditional claim, so it is
+# tested directly here:
+#
+#   outcome ~ ai_type + severity_c * ai_mh_use + covariates + (1 | participant_id)
+#
+# ai_type enters additively rather than interactively: the question is whether
+# prior use moderates severity, and crossing all three would ask a different
+# (three-way) question that this sample cannot support. The focal quantities
+# are the severity x prior-use interaction and, because Li's claim is about
+# non-users specifically, the severity slope within each prior-use group.
+
+pu_interaction_rows <- list()
+pu_slope_rows <- list()
+pu_fit_rows <- list()
+
+for (outcome in MODEL_OUTCOMES) {
+  outcome_label <- ANALYSIS_SCALES[[outcome]]$label
+
+  for (skey in names(SEVERITY_TERM)) {
+    sterm <- SEVERITY_TERM[[skey]]
+    slabel <- SEVERITY_LABEL[[skey]]
+
+    model_vars <- c(outcome, "ai_type", sterm, "ai_mh_use", ADJUSTMENT_COVARIATES, "participant_id")
+    dat <- long[stats::complete.cases(long[, model_vars]), , drop = FALSE]
+
+    form <- stats::as.formula(paste(
+      outcome, "~ ai_type +", sterm, "* ai_mh_use +",
+      paste(ADJUSTMENT_COVARIATES, collapse = " + "), "+ (1 | participant_id)"
+    ))
+    res <- fit_lmer(form, dat)
+    fit <- res$fit
+
+    pu_fit_rows[[length(pu_fit_rows) + 1L]] <- data.frame(
+      outcome = outcome_label, outcome_key = outcome,
+      severity_scale = slabel, severity_key = skey,
+      n_observations = nrow(dat), n_participants = length(unique(dat$participant_id)),
+      singular = is_singular(fit),
+      messages = paste(unique(res$messages), collapse = "; "),
+      stringsAsFactors = FALSE
+    )
+    if (is.null(fit)) next
+
+    ct <- coefficient_table(fit, outcome = outcome_label, outcome_key = outcome,
+                            severity_scale = slabel, severity_key = skey)
+    int_term <- paste0(sterm, ":ai_mh_useYes")
+    pu_interaction_rows[[length(pu_interaction_rows) + 1L]] <-
+      ct[ct$term == int_term, , drop = FALSE]
+
+    trend <- emmeans::emtrends(fit, "ai_mh_use", var = sterm)
+    trend_sm <- summary(trend, infer = c(TRUE, TRUE))
+    pu_slope_rows[[length(pu_slope_rows) + 1L]] <- data.frame(
+      outcome = outcome_label, outcome_key = outcome,
+      severity_scale = slabel, severity_key = skey,
+      ai_mh_use = as.character(trend_sm$ai_mh_use),
+      estimate = trend_sm[[paste0(sterm, ".trend")]],
+      ci95_low = trend_sm$lower.CL, ci95_high = trend_sm$upper.CL,
+      t = trend_sm$t.ratio, df = trend_sm$df, p = trend_sm$p.value,
+      stringsAsFactors = FALSE
+    )
+  }
+}
+
+model_severity_prior_use_fits <- do.call(rbind, pu_fit_rows)
+model_severity_prior_use_interaction <- do.call(rbind, pu_interaction_rows)
+model_severity_prior_use_slopes <- do.call(rbind, pu_slope_rows)
+
+# BH within outcome across the two severity measures, separately for the
+# interaction and the within-group slopes -- the same family structure the
+# H2 models above use, applied to this separate set of fits.
+model_severity_prior_use_interaction$p_fdr <- NA_real_
+for (oc in unique(model_severity_prior_use_interaction$outcome)) {
+  mask <- model_severity_prior_use_interaction$outcome == oc
+  model_severity_prior_use_interaction$p_fdr[mask] <-
+    stats::p.adjust(model_severity_prior_use_interaction$p[mask], method = P_ADJUST_METHOD)
+}
+model_severity_prior_use_slopes$p_fdr <- NA_real_
+for (oc in unique(model_severity_prior_use_slopes$outcome)) {
+  mask <- model_severity_prior_use_slopes$outcome == oc
+  model_severity_prior_use_slopes$p_fdr[mask] <-
+    stats::p.adjust(model_severity_prior_use_slopes$p[mask], method = P_ADJUST_METHOD)
+}
+
+write_result_csv(model_severity_prior_use_fits, "04_model_severity_prior_use_fit_summary")
+write_result_csv(model_severity_prior_use_interaction, "04_model_severity_prior_use_interaction")
+write_result_csv(model_severity_prior_use_slopes, "04_model_severity_prior_use_slopes")
+
+pu_header <- function(label) {
+  data.frame(Outcome = label, "Severity measure" = "", "Prior use" = "", b = "",
+             ci = "", t = "", df = "", p = "", r = "",
+             check.names = FALSE, stringsAsFactors = FALSE)
+}
+pu_block <- function(rows, group = rep("", nrow(rows))) {
+  data.frame(
+    Outcome = rows$outcome, "Severity measure" = rows$severity_scale,
+    "Prior use" = group,
+    b = fmt_num(rows$estimate, 2),
+    ci = fmt_ci(rows$ci95_low, rows$ci95_high, 2),
+    t = fmt_num(rows$t, 2), df = as.character(round(rows$df, 1)),
+    p = fmt_p(rows$p_fdr),
+    r = fmt_num(effect_r(rows$t, rows$df), 2),
+    check.names = FALSE, stringsAsFactors = FALSE
+  )
+}
+
+write_apa_table(
+  rbind(
+    pu_header("Interaction: does the severity effect differ by prior use?"),
+    pu_block(model_severity_prior_use_interaction),
+    pu_header("Severity slope within each prior-use group"),
+    pu_block(model_severity_prior_use_slopes, model_severity_prior_use_slopes$ai_mh_use)
+  ),
+  file = file.path(TEX_DIR, "model_severity_prior_use.tex"),
+  caption = paste0("Does the relationship between symptom severity and attitudes ",
+                   "or intentions depend on prior use of generative AI for one's ",
+                   "own mental health?"),
+  label = "tab:model-severity-prior-use",
+  align = "lllrcrrcr",
+  header = c("Outcome", "Severity measure", "Prior use", "$b$", "95\\% CI",
+             "$t$", "$df$", "$p$", "$r$"),
+  note = paste0(
+    "Prior use = prior use of generative AI for one's own mental health. ",
+    "Interaction: $b$ is the change in the severity slope when prior use is Yes ",
+    "rather than No. Slopes: $b$ is the estimated slope of the severity item ",
+    "(1--10 scale) within that group. $r$ is the effect size $t/\\sqrt{t^2+df}$. ",
+    "$p$ values are Benjamini-Hochberg adjusted within outcome, separately within ",
+    "each block, across the two severity measures."
+  )
+)
+
+message("  prior-use moderation: fitted ", nrow(model_severity_prior_use_fits), " models")
+message("  severity x prior use (BH-adjusted p < .05): ", {
+  sig <- model_severity_prior_use_interaction[model_severity_prior_use_interaction$p_fdr < ALPHA, ]
+  if (nrow(sig) == 0) "none" else paste(sprintf("%s / %s", sig$outcome, sig$severity_scale), collapse = "; ")
+})

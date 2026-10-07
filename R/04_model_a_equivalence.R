@@ -77,7 +77,7 @@ if (file.exists(power_results_file)) {
 # ---- Scale of each model: total SD of the outcome, SD of the predictor -------
 # Refit each Model A model to recover its variance components. The outcome SD
 # is sqrt(random intercept + residual), the same total-variance definition
-# midpoint_comparison.tex uses for its d, and the one the power simulation
+# descriptive_baselines.tex uses for its d, and the one the power simulation
 # standardised to 1. The predictor SD is taken on that model's own estimation
 # sample, so beta describes the data the coefficient came from.
 scale_rows <- list()

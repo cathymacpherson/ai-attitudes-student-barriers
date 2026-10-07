@@ -9,7 +9,7 @@
 # increase, for the core (H3/H4) and exploratory BACE components
 # respectively? Colour there marks AI type identity, not significance.
 #
-# No figure for the overall tool-type effect (tool_type_overall.tex): with
+# No figure for the overall tool-type effect (descriptive_baselines.tex): with
 # only two outcomes and no further breakdown, the table already says
 # everything a two-point dot-and-whisker plot would. No figure for Model
 # severity (H2) either: every effect there is null, so a plot would show

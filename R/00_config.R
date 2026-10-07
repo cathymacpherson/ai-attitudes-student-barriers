@@ -53,8 +53,8 @@ ATTITUDE_SCALE_MAX <- 7
 SUBSCALES <- list(
   pu        = list(items = 1:4,   label = "Perceived usefulness",             reverse = FALSE),
   peou      = list(items = 5:6,   label = "Perceived ease of use",            reverse = FALSE),
-  att       = list(items = 7:8,   label = "Attitudes towards AI",             reverse = FALSE),
-  intent    = list(items = 9:10,  label = "Intentions to use AI",             reverse = FALSE),
+  att       = list(items = 7:8,   label = "Attitudes",                        reverse = FALSE),
+  intent    = list(items = 9:10,  label = "Intentions",                       reverse = FALSE),
   trust     = list(items = 11:12, label = "Trust in AI",                      reverse = FALSE),
   privacy   = list(items = 13:14, label = "Privacy concerns",                 reverse = TRUE),
   oversight = list(items = 15:16, label = "Human oversight preferences",      reverse = TRUE),
@@ -72,24 +72,6 @@ MODEL_A_OUTCOMES <- MODEL_OUTCOMES
 
 TOOLS <- list(gen = "General-purpose AI", besp = "Bespoke AI")
 AI_TYPE_LEVELS <- c("General-purpose AI", "Bespoke AI")
-
-# ---- Measure: direct bespoke-versus-general comparison item -----------------
-#
-# Survey section (vii), asked once at the very end, after both ATAMHS blocks:
-# "Compared with general-purpose AI tools (such as ChatGPT), how comfortable
-# would you feel using AI tools specifically designed for mental health care?"
-# Rated 1 (much less comfortable) to 5 (much more comfortable), with 3 ("about
-# the same") the no-preference midpoint.
-#
-# This is the one place a respondent compares the two tool types in a single
-# judgement. Everywhere else in the paper the comparison is inferred from two
-# separately rated blocks, so this item tests the same question with a
-# different question format rather than adding a new construct.
-COMPARISON_SCALE_MIDPOINT <- 3
-COMPARISON_LABELS <- c(
-  "Much less comfortable", "Slightly less comfortable", "About the same",
-  "Slightly more comfortable", "Much more comfortable"
-)
 
 # ---- Measures: BACE (Barriers to Access to Care Evaluation) -----------------
 #

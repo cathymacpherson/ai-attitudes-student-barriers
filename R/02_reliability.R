@@ -69,8 +69,7 @@ for (i in seq_len(nrow(bace_reliability))) {
   if (!identical(bace_reliability$exploratory[i], last_exploratory)) {
     group_label <- if (bace_reliability$exploratory[i]) "Exploratory BACE subscales" else "Original BACE subscales"
     bace_table_rows[[length(bace_table_rows) + 1L]] <- data.frame(
-      Scale = group_label, Items = "", Mean_SD = "", Range = "",
-      pct_at_most_1 = "", pct_between_1_2 = "", pct_at_least_2 = "",
+      Scale = group_label, Items = "", Mean_SD = "",
       alpha = "", r = "",
       stringsAsFactors = FALSE
     )
@@ -80,11 +79,6 @@ for (i in seq_len(nrow(bace_reliability))) {
     Scale = paste0("\\quad ", bace_reliability$short_label[i]),
     Items = bace_reliability$n_items[i],
     Mean_SD = bace_reliability$Mean_SD[i],
-    Range = sprintf("%s--%s", fmt_num(bace_reliability$observed_min[i], 2),
-                    fmt_num(bace_reliability$observed_max[i], 2)),
-    pct_at_most_1 = fmt_num(bace_reliability$pct_at_most_1[i], 1),
-    pct_between_1_2 = fmt_num(bace_reliability$pct_between_1_2[i], 1),
-    pct_at_least_2 = fmt_num(bace_reliability$pct_at_least_2[i], 1),
     alpha = fmt_num(bace_reliability$alpha[i], 2),
     r = fmt_num(bace_reliability$mean_inter_item_r[i], 2),
     stringsAsFactors = FALSE
@@ -97,15 +91,11 @@ write_apa_table(
   file = file.path(TEX_DIR, "bace_subscales.tex"),
   caption = "BACE subscale descriptive statistics and internal consistency",
   label = "tab:bace-subscales",
-  align = "lrrcrrrrr",
-  size = "\\small",
-  header = c("Scale", "Items", "$M$ ($SD$)", "Range", "\\% $\\leq$ 1",
-             "\\% 1--2", "\\% $\\geq$ 2", "$\\alpha$",
+  align = "lrrrr",
+  header = c("Scale", "Items", "$M$ ($SD$)", "$\\alpha$",
              "Mean inter-item $r$"),
   note = paste0(
     "Scored 0--", BACE_SCALE_MAX, "; higher scores indicate more barriers. ",
-    "Scores are item means, so the three percentage columns partition the ",
-    "sample and sum to 100\\%. ",
     "$\\alpha$ = Cronbach's alpha; $r$ = mean inter-item correlation."
   )
 )

@@ -141,10 +141,26 @@ def render_header(header_rows, labels):
 
 def render_body(body_rows, aligns, labels):
     rows_html = []
+    n_cols = len(aligns)
     for row in body_rows:
         cells = split_cells(row)
+        # A group-header row arrives as a single spanning cell (write_apa_table
+        # emits \multicolumn for these so the header text doesn't set the width
+        # of the first column). Render it as one colspan'd cell rather than
+        # letting the raw LaTeX fall through as text.
+        if len(cells) == 1:
+            match = MULTICOL_RE.match(cells[0])
+            if match:
+                span, spanner_label = match.groups()
+                span = min(int(span), n_cols) if n_cols else int(span)
+                rows_html.append(
+                    f'<tr class="category-row"><td colspan="{span}" '
+                    f'style="text-align:left">{latex_to_html(spanner_label, labels)}</td></tr>'
+                )
+                continue
         is_category_row = len(cells) > 1 and all(c == "" for c in cells[1:])
         row_class = ' class="category-row"' if is_category_row else ""
+
         tds = []
         for i, cell in enumerate(cells):
             align = aligns[i] if i < len(aligns) else "left"

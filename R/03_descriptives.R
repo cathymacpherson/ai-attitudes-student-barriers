@@ -67,12 +67,27 @@ DEMOGRAPHIC_SPEC <- c(
          group = "Household income (annual), $n$ (\\%)")
   }),
   list(
-    # GenAI use frequency, digital technology confidence and prior GenAI-for-
-    # mental-health use are deliberately NOT shown here: none of the three is
-    # used anywhere in the analysis pipeline (ADJUSTMENT_COVARIATES is age_c/
-    # gender_adj/education_c only; see 00_config.R), so listing them in the
-    # sample-characteristics table would misleadingly imply they matter to
-    # the models that follow.
+    # Generative AI use is reported here because the Results characterise this
+    # sample's exposure to these tools, and prior GenAI-for-mental-health use
+    # is the exploratory predictor in 04_model_0.R. Frequency bands are cut
+    # from genai_freq (GENAI_FREQUENCY_SCORES in 00_config.R): >= 3 is "about
+    # once per week" or more often, >= 4 is "several times per week" or more.
+    # Respondents who had never used GenAI are scored 0 and so fall below both
+    # cuts. Digital technology confidence is still not shown: it is near
+    # ceiling, is used in no model, and is no longer described in the
+    # manuscript's Measures section.
+    list(label = "\\quad Ever used generative AI",
+         fn = function(p) count_pct(p$genai_freq > 0, nrow(p)),
+         group = "Generative AI use, $n$ (\\%)"),
+    list(label = "\\quad Uses at least weekly",
+         fn = function(p) count_pct(p$genai_freq >= 3, nrow(p)),
+         group = "Generative AI use, $n$ (\\%)"),
+    list(label = "\\quad Uses several times per week or more",
+         fn = function(p) count_pct(p$genai_freq >= 4, nrow(p)),
+         group = "Generative AI use, $n$ (\\%)"),
+    list(label = "\\quad Used generative AI for own mental health",
+         fn = function(p) count_pct(p$used_ai_mh, nrow(p)),
+         group = "Generative AI use, $n$ (\\%)"),
     list(label = "Reported a mental health concern, $n$ (\\%)",
          fn = function(p) count_pct(p$reported_concern == "Yes", nrow(p)))
   )
@@ -140,7 +155,7 @@ SERVICE_TYPES_LABELS <- c(
   "School counsellor / university counsellor",
   "Online therapy or digital mental health program", "Support group",
   "Social worker",
-  "Other allied health services (e.g. behaviour support, occupational therapy)",
+  "Other allied health services",
   "Other", "Prefer not to say"
 )
 # "None" (originally column 11) is dropped entirely: this item is shown only
@@ -296,237 +311,149 @@ write_apa_table(
   note = "Cells are $M$ ($SD$); all subscales are scored 1--7."
 )
 
-# ---- Comparison against the scale midpoint ----------------------------------
-# Are attitudes and intentions favourable at all, irrespective of tool type?
-# Each outcome is centred on the scale midpoint (4, on the 1--7 ATAMHS scale) and
-# fit as an intercept-only mixed model with a by-participant random
-# intercept, so the two ratings per participant (general-purpose, bespoke)
-# are not treated as independent. The intercept of the centred outcome is
-# then exactly the test of the mean against the midpoint, with the same
-# Satterthwaite df used throughout the rest of the paper. Deliberately no
-# age/gender/education covariates here, unlike the tool-type-overall model
-# below: this is the unconditional "does this look favourable at all"
-# question, not a covariate-adjusted one.
+# ---- Descriptive baselines: scale position and tool type ---------------------
+# Two questions, one model per outcome:
+#   (a) are attitudes/intentions favourable at all, overall and within each
+#       prior-GenAI-use group, relative to the scale midpoint?
+#   (b) does either differ between general-purpose and bespoke tools?
+#
+#   (outcome - 4) ~ ai_type + ai_mh_use + age_c + gender_adj + education_c
+#                   + (1 | participant_id)
+#
+# Fitting these together rather than as separate models keeps one estimation
+# sample and one variance estimate. ai_mh_use is included because the
+# group-level midpoint means need it; its own coefficient is NOT reported here
+# -- that effect is the exploratory extension of H1 in 04_model_0.R, and
+# printing it twice would state one finding in two places.
+#
+# Estimated marginal means use weights = "proportional". The default (equal
+# weighting of covariate levels) would average over gender as if the sample
+# were half male, when it is 73% female, shifting every mean by ~0.3 of a
+# scale point and reversing the prior-use midpoint result. Proportional
+# weighting reproduces the sample's own composition.
+#
+# No ai_type x ai_mh_use term: that interaction is null on both outcomes
+# (04_model_0.R), and all three reported quantities are estimable without it.
 
 SCALE_MIDPOINT <- 4
 
-midpoint_rows <- list()
-for (outcome in MODEL_OUTCOMES) {
-  outcome_label <- ANALYSIS_SCALES[[outcome]]$label
-  dat <- long[!is.na(long[[outcome]]), c(outcome, "participant_id"), drop = FALSE]
-  dat$centred <- dat[[outcome]] - SCALE_MIDPOINT
-
-  res <- fit_lmer(stats::as.formula("centred ~ 1 + (1 | participant_id)"), dat)
-  fit <- res$fit
-  if (is.null(fit)) next
-
-  ct <- coefficient_table(fit)
-  sd_total <- sqrt(random_intercept_var(fit) + residual_var(fit))
-
-  midpoint_rows[[length(midpoint_rows) + 1L]] <- data.frame(
-    outcome = outcome_label, outcome_key = outcome,
-    n_participants = length(unique(dat$participant_id)),
-    n_observations = nrow(dat),
-    mean = ct$estimate + SCALE_MIDPOINT,
-    ci95_low = ct$ci95_low + SCALE_MIDPOINT,
-    ci95_high = ct$ci95_high + SCALE_MIDPOINT,
-    t = ct$t, df = ct$df, p = ct$p,
-    d = ct$estimate / sd_total,
-    stringsAsFactors = FALSE
-  )
-}
-midpoint_comparison <- do.call(rbind, midpoint_rows)
-write_result_csv(midpoint_comparison, "03_midpoint_comparison")
-
-write_apa_table(
-  data.frame(
-    Outcome = midpoint_comparison$outcome,
-    n = midpoint_comparison$n_participants,
-    M = fmt_num(midpoint_comparison$mean, 2),
-    ci = fmt_ci(midpoint_comparison$ci95_low, midpoint_comparison$ci95_high, 2),
-    t = fmt_num(midpoint_comparison$t, 2),
-    df = as.character(round(midpoint_comparison$df)),
-    p = fmt_p(midpoint_comparison$p),
-    d = fmt_num(midpoint_comparison$d, 2),
-    stringsAsFactors = FALSE
-  ),
-  file = file.path(TEX_DIR, "midpoint_comparison.tex"),
-  caption = "Attitudes and intentions relative to the scale midpoint, irrespective of AI tool type",
-  label = "tab:midpoint-comparison",
-  align = "lrrcrrrr",
-  header = c("Outcome", "$n$", "$M$", "95\\% CI", "$t$", "$df$", "$p$", "$d$"),
-  note = paste0(
-    "$M$ and 95\\% CI are estimated from an intercept-only mixed-effects model ",
-    "with a by-participant random intercept, on the 1--7 scale (midpoint = 4), ",
-    "pooling ratings of both AI tool types. $d$ is the standardised mean ",
-    "difference from the midpoint, using the model's total (random-intercept ",
-    "plus residual) variance."
-  )
-)
-
-# ---- Tool type: does attitude/intention differ overall? --------------------
-# Models 0, severity and A all include ai_type too, but only as a moderator
-# of a different question -- does concern/severity/BACE change the size of
-# the gap -- and never print the plain, unconditional bespoke-vs-general
-# contrast on its own; it exists as a byproduct term in each interaction
-# model (kept in 04_model_{0,severity,a}_coefficients_full.csv) but is never
-# reported. This section reports it directly instead.
-#
-# ai_type is within-participant -- every respondent rates both tool types --
-# so this is a genuine paired contrast and Cohen's dz applies directly here.
-# That is different from the marginal main effects in Models 0/severity/A,
-# which mix paired and between-groups comparisons within the same table and
-# so use the general t-to-r effect size instead (see effect_r in utils.R).
-
-cohens_dz_ai_type <- function(outcome) {
-  d <- long[, c("participant_id", "ai_type", outcome)]
-  gen <- d[d$ai_type == "General-purpose AI", c("participant_id", outcome)]
-  besp <- d[d$ai_type == "Bespoke AI", c("participant_id", outcome)]
+# Cohen's dz for the tool-type contrast: ai_type is within-participant, so the
+# paired difference is the right denominator. The midpoint comparisons are not
+# paired and take a plain d against the unadjusted total SD, computed from an
+# intercept-only fit so that covariates do not shrink the denominator.
+cohens_dz_ai_type <- function(dat, outcome) {
+  gen <- dat[dat$ai_type == TOOLS$gen, c("participant_id", outcome)]
+  besp <- dat[dat$ai_type == TOOLS$besp, c("participant_id", outcome)]
   paired <- merge(gen, besp, by = "participant_id", suffixes = c("_gen", "_besp"))
   diff <- paired[[paste0(outcome, "_besp")]] - paired[[paste0(outcome, "_gen")]]
   diff <- diff[!is.na(diff)]
   mean(diff) / stats::sd(diff)
 }
 
-tool_type_rows <- list()
+baseline_rows <- list()
 for (outcome in MODEL_OUTCOMES) {
   outcome_label <- ANALYSIS_SCALES[[outcome]]$label
-  model_vars <- c(outcome, "ai_type", ADJUSTMENT_COVARIATES, "participant_id")
+  model_vars <- c(outcome, "ai_type", "ai_mh_use", ADJUSTMENT_COVARIATES, "participant_id")
   dat <- long[stats::complete.cases(long[, model_vars]), , drop = FALSE]
+  dat$centred <- dat[[outcome]] - SCALE_MIDPOINT
+
+  sd_total <- sqrt(sum(as.data.frame(lme4::VarCorr(
+    fit_lmer(stats::as.formula("centred ~ 1 + (1 | participant_id)"), dat)$fit))$vcov))
 
   form <- stats::as.formula(paste(
-    outcome, "~ ai_type +", paste(ADJUSTMENT_COVARIATES, collapse = " + "),
+    "centred ~ ai_type + ai_mh_use +", paste(ADJUSTMENT_COVARIATES, collapse = " + "),
     "+ (1 | participant_id)"
   ))
-  res <- fit_lmer(form, dat)
-  fit <- res$fit
+  fit <- fit_lmer(form, dat)$fit
   if (is.null(fit)) next
 
-  row <- coefficient_table(fit)
-  row <- row[row$term == "ai_typeBespoke AI", ]
-  tool_type_rows[[length(tool_type_rows) + 1L]] <- data.frame(
-    outcome = outcome_label, outcome_key = outcome,
-    n_participants = length(unique(dat$participant_id)),
-    estimate = row$estimate, ci95_low = row$ci95_low, ci95_high = row$ci95_high,
-    t = row$t, df = row$df, p = row$p,
-    dz = cohens_dz_ai_type(outcome),
+  overall <- summary(emmeans::emmeans(fit, ~1, weights = "proportional"),
+                     infer = c(TRUE, TRUE), null = 0)
+  groups <- summary(emmeans::emmeans(fit, ~ai_mh_use, weights = "proportional"),
+                    infer = c(TRUE, TRUE), null = 0)
+  tool <- summary(emmeans::contrast(
+    emmeans::emmeans(fit, ~ai_type, weights = "proportional"), "revpairwise"),
+    infer = c(TRUE, TRUE))
+
+  add <- function(comparison, est, lo, hi, t, df, p, eff, eff_type, family) {
+    baseline_rows[[length(baseline_rows) + 1L]] <<- data.frame(
+      outcome = outcome_label, outcome_key = outcome, comparison = comparison,
+      n_participants = length(unique(dat$participant_id)),
+      estimate = est, ci95_low = lo, ci95_high = hi, t = t, df = df, p = p,
+      effect = eff, effect_type = eff_type, family = family,
+      stringsAsFactors = FALSE
+    )
+  }
+  add("Overall, vs scale midpoint",
+      overall$emmean + SCALE_MIDPOINT, overall$lower.CL + SCALE_MIDPOINT,
+      overall$upper.CL + SCALE_MIDPOINT, overall$t.ratio, overall$df,
+      overall$p.value, overall$emmean / sd_total, "d", "midpoint_overall")
+  for (j in seq_len(nrow(groups))) {
+    add(sprintf("Prior GenAI use for own mental health: %s, vs scale midpoint",
+                as.character(groups$ai_mh_use[j])),
+        groups$emmean[j] + SCALE_MIDPOINT, groups$lower.CL[j] + SCALE_MIDPOINT,
+        groups$upper.CL[j] + SCALE_MIDPOINT, groups$t.ratio[j], groups$df[j],
+        groups$p.value[j], groups$emmean[j] / sd_total, "d", "midpoint_group")
+  }
+  add("Bespoke $-$ general-purpose", tool$estimate, tool$lower.CL, tool$upper.CL,
+      tool$t.ratio, tool$df, tool$p.value, cohens_dz_ai_type(dat, outcome),
+      "dz", "tool_type")
+}
+baseline <- do.call(rbind, baseline_rows)
+
+# BH within each family, across the two outcomes -- the three sets answer
+# three different questions, so they are not pooled.
+baseline$p_fdr <- NA_real_
+for (fam in unique(baseline$family)) {
+  idx <- which(baseline$family == fam)
+  baseline$p_fdr[idx] <- stats::p.adjust(baseline$p[idx], method = P_ADJUST_METHOD)
+}
+write_result_csv(baseline, "03_descriptive_baselines")
+
+baseline_table_rows <- list()
+for (o in MODEL_OUTCOMES) {
+  label <- ANALYSIS_SCALES[[o]]$label
+  baseline_table_rows[[length(baseline_table_rows) + 1L]] <- data.frame(
+    Comparison = label, est = "", ci = "", t = "", df = "", p = "", eff = "",
     stringsAsFactors = FALSE
   )
+  for (i in which(baseline$outcome_key == o)) {
+    baseline_table_rows[[length(baseline_table_rows) + 1L]] <- data.frame(
+      Comparison = paste0("\\quad ", baseline$comparison[i]),
+      est = fmt_num(baseline$estimate[i], 2),
+      ci = fmt_ci(baseline$ci95_low[i], baseline$ci95_high[i], 2),
+      t = fmt_num(baseline$t[i], 2),
+      df = fmt_num(baseline$df[i], 1),
+      p = fmt_p(baseline$p_fdr[i]),
+      eff = fmt_num(baseline$effect[i], 2),
+      stringsAsFactors = FALSE
+    )
+  }
 }
-tool_type_overall <- do.call(rbind, tool_type_rows)
-tool_type_overall$p_fdr <- stats::p.adjust(tool_type_overall$p, method = P_ADJUST_METHOD)
-write_result_csv(tool_type_overall, "03_tool_type_overall")
 
 write_apa_table(
-  data.frame(
-    Outcome = tool_type_overall$outcome,
-    n = tool_type_overall$n_participants,
-    b = fmt_num(tool_type_overall$estimate, 2),
-    ci = fmt_ci(tool_type_overall$ci95_low, tool_type_overall$ci95_high, 2),
-    t = fmt_num(tool_type_overall$t, 2),
-    df = as.character(round(tool_type_overall$df, 1)),
-    p = fmt_p(tool_type_overall$p_fdr),
-    dz = fmt_num(tool_type_overall$dz, 2),
-    stringsAsFactors = FALSE
+  do.call(rbind, baseline_table_rows),
+  file = file.path(TEX_DIR, "descriptive_baselines.tex"),
+  caption = paste0(
+    "Attitudes and intentions relative to the scale midpoint, and the ",
+    "bespoke-versus-general-purpose contrast"
   ),
-  file = file.path(TEX_DIR, "tool_type_overall.tex"),
-  caption = "Do attitudes and intentions differ overall between bespoke and general-purpose AI in this sample?",
-  label = "tab:tool-type-overall",
-  align = "lrrcrrrr",
-  header = c("Outcome", "$n$", "$b$", "95\\% CI", "$t$", "$df$", "$p$", "$d_z$"),
+  label = "tab:descriptive-baselines",
+  align = "lrcrrrr",
+  size = "\\small",
+  header = c("Comparison", "$M$ or $b$", "95\\% CI", "$t$", "$df$", "$p$",
+             "Effect size"),
   note = paste0(
-    "$b$ is the estimated difference (bespoke minus general-purpose) in scale points ",
-    "(1--7). $p$ values are Benjamini-Hochberg adjusted across the two outcomes."
+    "Midpoint comparisons report $M$ on the 1--7 scale (midpoint = 4) with ",
+    "$d$; the tool-type contrast reports $b$ with $d_z$."
   )
 )
 
-message("  tool type overall: ", paste(
-  sprintf("%s b=%s dz=%s p_fdr=%s", tool_type_overall$outcome,
-          fmt_num(tool_type_overall$estimate, 2), fmt_num(tool_type_overall$dz, 2),
-          fmt_p_plain(tool_type_overall$p_fdr)),
+message("  descriptive baselines: ", paste(
+  sprintf("%s %s %s p=%s", baseline$outcome_key, baseline$comparison,
+          fmt_num(baseline$estimate, 2), fmt_p_plain(baseline$p_fdr)),
   collapse = "; "
 ))
-
-# ---- Direct comparison item -------------------------------------------------
-# The tool-type contrast above is inferred from two separately rated ATAMHS
-# blocks. This item asks for the same comparison directly, in one judgement,
-# so it tests the bespoke-versus-general preference with a different question
-# format rather than re-using the same ratings.
-#
-# Tested against the scale's own no-preference midpoint ("about the same"),
-# mirroring how attitudes and intentions are tested against the ATAMHS
-# midpoint above. A one-sample t test treats the five ordered categories as
-# interval; the Wilcoxon signed-rank test is recorded alongside it in the CSV
-# as a distribution-free check that does not rest on that assumption.
-
-comparison <- participants$comfort
-comparison_answered <- comparison[!is.na(comparison)]
-
-comparison_test <- stats::t.test(comparison_answered, mu = COMPARISON_SCALE_MIDPOINT)
-comparison_wilcox <- suppressWarnings(stats::wilcox.test(
-  comparison_answered, mu = COMPARISON_SCALE_MIDPOINT, exact = FALSE
-))
-
-comparison_summary <- data.frame(
-  n_total = length(comparison),
-  n_answered = length(comparison_answered),
-  mean = mean(comparison_answered),
-  sd = stats::sd(comparison_answered),
-  ci95_low = comparison_test$conf.int[1],
-  ci95_high = comparison_test$conf.int[2],
-  t = unname(comparison_test$statistic),
-  df = unname(comparison_test$parameter),
-  p = comparison_test$p.value,
-  d = (mean(comparison_answered) - COMPARISON_SCALE_MIDPOINT) / stats::sd(comparison_answered),
-  wilcox_V = unname(comparison_wilcox$statistic),
-  wilcox_p = comparison_wilcox$p.value,
-  # Over everyone shown the item, matching the distribution table's
-  # denominator, so a percentage quoted in prose cannot disagree with the
-  # same percentage read off the table.
-  pct_below_midpoint = 100 * sum(comparison < COMPARISON_SCALE_MIDPOINT, na.rm = TRUE) / length(comparison),
-  pct_at_midpoint = 100 * sum(comparison == COMPARISON_SCALE_MIDPOINT, na.rm = TRUE) / length(comparison),
-  pct_above_midpoint = 100 * sum(comparison > COMPARISON_SCALE_MIDPOINT, na.rm = TRUE) / length(comparison),
-  stringsAsFactors = FALSE
-)
-write_result_csv(comparison_summary, "03_comparison_item_summary")
-
-# Percentages are over everyone shown the item (the whole sample), so the
-# non-responding category is visible rather than silently dropped -- the same
-# convention the demographic tables use.
-comparison_counts <- vapply(seq_along(COMPARISON_LABELS),
-                            function(i) sum(comparison == i, na.rm = TRUE), integer(1))
-comparison_distribution <- data.frame(
-  response = c(COMPARISON_LABELS, "Prefer not to say / missing"),
-  n = c(comparison_counts, sum(is.na(comparison))),
-  stringsAsFactors = FALSE
-)
-comparison_distribution$percent <- 100 * comparison_distribution$n / length(comparison)
-write_result_csv(comparison_distribution, "03_comparison_item_distribution")
-
-write_apa_table(
-  data.frame(
-    Response = comparison_distribution$response,
-    n = comparison_distribution$n,
-    pct = fmt_num(comparison_distribution$percent, 1),
-    stringsAsFactors = FALSE
-  ),
-  file = file.path(TEX_DIR, "comparison_item.tex"),
-  caption = paste0(
-    "Direct comparison of bespoke with general-purpose AI tools: ",
-    "comfort using a tool designed specifically for mental health care"
-  ),
-  label = "tab:comparison-item",
-  align = "lrr",
-  header = c("Response", "$n$", "\\%"),
-  note = paste0(
-    "Rated 1 (\\textit{much less comfortable}) to 5 (\\textit{much more ",
-    "comfortable}); 3 = \\textit{about the same}."
-  )
-)
-
-message(sprintf("  comparison item: M = %.2f (SD %.2f), n = %d; %.1f%% favour bespoke, %.1f%% general",
-                comparison_summary$mean, comparison_summary$sd, comparison_summary$n_answered,
-                comparison_summary$pct_above_midpoint, comparison_summary$pct_below_midpoint))
 
 # ---- BACE x ATAMHS correlations ----------------------------------------------
 # Computed per AI type, since perceptions are measured separately for each,
