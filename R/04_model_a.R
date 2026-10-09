@@ -14,7 +14,7 @@
 # tool-specific), so no within/between decomposition is needed.
 #
 # The marginal BACE main effect -- not the interaction -- is the confirmatory
-# hypothesis test (H3: stigma; H4: non-stigma/practical; BACE total under Aim
+# hypothesis test (H3: stigma; H4: non-stigma-related; BACE total under Aim
 # 3 generally): the hypotheses are all stated as "X relates to
 # attitudes/intentions [towards both tool types]", not as claims about tool
 # type itself. The ai_type x BACE interaction is exploratory (no prior

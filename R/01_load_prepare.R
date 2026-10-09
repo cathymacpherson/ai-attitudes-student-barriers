@@ -152,9 +152,14 @@ participants$bace_instrumental_c <- grand_center(participants$bace_instrumental)
 participants$bace_attitudinal_c <- grand_center(participants$bace_attitudinal)
 participants$bace_label_avoidance_c <- grand_center(participants$bace_label_avoidance)
 
+# "Prefer not to say" is a refusal, not a denial: coded NA rather than "No",
+# so these respondents are excluded from the comparison group rather than
+# counted as reporting no concern.
+concern_raw <- trimws(as.character(raw_p$mhs_concern_ever))
 participants$reported_concern <- factor(
-  ifelse(is.na(raw_p$mhs_concern_ever), NA_character_,
-         ifelse(trimws(as.character(raw_p$mhs_concern_ever)) == "Yes", "Yes", "No")),
+  ifelse(is.na(concern_raw) | !nzchar(concern_raw) | grepl("^Prefer", concern_raw),
+         NA_character_,
+         ifelse(concern_raw == "Yes", "Yes", "No")),
   levels = c("No", "Yes")
 )
 
@@ -186,6 +191,30 @@ support_cols <- support_cols[support_cols %in% names(raw_p)]
 sought_checked <- apply(raw_p[, support_cols, drop = FALSE], c(1, 2),
                         function(v) !is.na(v) && nzchar(trimws(v)))
 sought_support <- apply(sought_checked, 1, any)
+# As for reported_concern above: the "Prefer not to say" checkbox is a refusal,
+# so it becomes NA rather than falling through to "No" because none of the four
+# "Yes, ..." boxes were ticked. No respondent ticks it alongside a "Yes" box.
+pnts_col <- "mhs_support_history_6"
+if (pnts_col %in% names(raw_p)) {
+  sought_pnts <- !is.na(raw_p[[pnts_col]]) & nzchar(trimws(raw_p[[pnts_col]]))
+  sought_support[sought_pnts] <- NA
+}
+# Service-list override. 31 respondents answered "No" to ever having received
+# professional support, then named concrete mental health services (psychologist,
+# GP, university counsellor) in response to "What types of mental health services
+# have you used?". The inconsistency is entirely one-directional -- no respondent
+# reported receiving support without naming a service -- so the global yes/no item,
+# not the checklist, is what fails. The checklist is therefore treated as
+# authoritative: naming any service counts as having sought support, including for
+# the four respondents who declined to answer the global item (NA above).
+service_cols <- paste0("mhs_service_types_", 1:8)  # named services only; excludes
+service_cols <- service_cols[service_cols %in% names(raw_p)]  # Other/Prefer/None
+if (length(service_cols)) {
+  used_service <- apply(raw_p[, service_cols, drop = FALSE], 1,
+                        function(v) any(!is.na(v) & nzchar(trimws(v))))
+  sought_support[used_service] <- TRUE
+}
+
 sought_support[not_concern] <- NA
 participants$sought_support <- factor(
   ifelse(is.na(sought_support), NA_character_, ifelse(sought_support, "Yes", "No")),

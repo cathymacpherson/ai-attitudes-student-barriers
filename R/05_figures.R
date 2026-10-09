@@ -70,7 +70,22 @@ save_figure <- function(plot, name, width, height) {
   invisible(NULL)
 }
 
-outcome_labels <- vapply(ANALYSIS_SCALES[MODEL_OUTCOMES], function(s) s$label, character(1))
+# Figures use the unabbreviated outcome names: a facet strip has no column
+# header or caption row to supply context the way a table does, so "Attitudes"
+# alone would not say attitudes towards what. Tables keep the short labels.
+fig_label <- function(s) if (!is.null(s$figure_label)) s$figure_label else s$label
+
+outcome_labels <- vapply(ANALYSIS_SCALES[MODEL_OUTCOMES], fig_label, character(1))
+# Result CSVs carry the short table label, so map short -> long before
+# factoring; using the long labels as levels alone would match nothing.
+outcome_label_map <- stats::setNames(
+  outcome_labels,
+  vapply(ANALYSIS_SCALES[MODEL_OUTCOMES], function(s) s$label, character(1))
+)
+to_fig_label <- function(x) {
+  mapped <- unname(outcome_label_map[as.character(x)])
+  ifelse(is.na(mapped), as.character(x), mapped)
+}
 
 # ---- Figure 1: H1 main effects (concern / treatment-seeking history) -------
 # The predictor's marginal main effect (Yes vs. No), averaged equally over
@@ -81,7 +96,7 @@ fig1_dat <- model_0_main_effects
 fig1_dat$predictor <- factor(fig1_dat$predictor, levels = rev(unname(vapply(
   CONCERN_PREDICTORS, function(p) p$label, character(1)
 ))))
-fig1_dat$outcome <- factor(fig1_dat$outcome, levels = outcome_labels)
+fig1_dat$outcome <- factor(to_fig_label(fig1_dat$outcome), levels = outcome_labels)
 fig1_dat$sig <- factor(
   ifelse(!is.na(fig1_dat$p_fdr) & fig1_dat$p_fdr < ALPHA, "p < .05", "n.s."),
   levels = c("p < .05", "n.s.")
@@ -122,7 +137,7 @@ save_figure(fig1, "model_0_predictors", width = 9, height = 3.5)
 bace_interaction_predictions <- function(bace_keys) {
   pred_rows <- list()
   for (outcome in MODEL_OUTCOMES) {
-    outcome_label <- ANALYSIS_SCALES[[outcome]]$label
+    outcome_label <- fig_label(ANALYSIS_SCALES[[outcome]])
     for (key in bace_keys) {
       bterm <- paste0("bace_", key, "_c")
       component_label <- BACE_SUBSCALES[[key]]$short_label
@@ -151,7 +166,7 @@ bace_interaction_predictions <- function(bace_keys) {
   }
 
   predictions <- do.call(rbind, pred_rows)
-  predictions$outcome <- factor(predictions$outcome, levels = outcome_labels)
+  predictions$outcome <- factor(to_fig_label(predictions$outcome), levels = outcome_labels)
   predictions$component <- factor(
     predictions$component,
     levels = vapply(BACE_SUBSCALES[bace_keys], function(s) s$short_label, character(1))

@@ -53,8 +53,8 @@ ATTITUDE_SCALE_MAX <- 7
 SUBSCALES <- list(
   pu        = list(items = 1:4,   label = "Perceived usefulness",             reverse = FALSE),
   peou      = list(items = 5:6,   label = "Perceived ease of use",            reverse = FALSE),
-  att       = list(items = 7:8,   label = "Attitudes",                        reverse = FALSE),
-  intent    = list(items = 9:10,  label = "Intentions",                       reverse = FALSE),
+  att       = list(items = 7:8,   label = "Attitudes", figure_label = "Attitudes towards AI",                        reverse = FALSE),
+  intent    = list(items = 9:10,  label = "Intentions", figure_label = "Intentions to use AI",                       reverse = FALSE),
   trust     = list(items = 11:12, label = "Trust in AI",                      reverse = FALSE),
   privacy   = list(items = 13:14, label = "Privacy concerns",                 reverse = TRUE),
   oversight = list(items = 15:16, label = "Human oversight preferences",      reverse = TRUE),
@@ -123,7 +123,7 @@ BACE_SUBSCALES <- list(
                     label = "BACE stigma-related", short_label = "Stigma-related",
                     exploratory = FALSE),
   practical = list(items = c(1, 2, 4, 6, 7, 10, 11, 13, 15, 16, 18, 20, 22, 23, 25, 27, 29, 30),
-                    label = "BACE non-stigma/practical", short_label = "Non-stigma/practical",
+                    label = "BACE non-stigma-related", short_label = "Non-stigma-related",
                     exploratory = FALSE),
   # Exploratory further split of the 18 non-stigma items above, by item
   # content: instrumental (cost, transport, availability, time/childcare --
