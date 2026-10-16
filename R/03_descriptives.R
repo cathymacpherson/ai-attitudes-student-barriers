@@ -490,7 +490,7 @@ for (at in levels(long$ai_type)) {
   }
   pair_p_fdr <- stats::p.adjust(pair_p, method = P_ADJUST_METHOD)
 
-  cell_text <- paste0(fmt_num(pair_r, 2), star(pair_p_fdr))
+  cell_text <- paste0(fmt_r(pair_r, 2), star(pair_p_fdr))
   cell_matrix <- matrix(cell_text, nrow = length(atamhs_vars), ncol = length(bace_vars), byrow = TRUE)
 
   write_result_csv(
@@ -578,7 +578,7 @@ for (i in seq_along(bace_vars)) {
     last_exploratory <- bace_exploratory[[i]]
   }
   cells <- vapply(seq_along(bace_vars), function(j) {
-    if (j > i) "" else if (j == i) "--" else fmt_num(bace_cor[i, j], 2)
+    if (j > i) "" else if (j == i) "--" else fmt_r(bace_cor[i, j], 2)
   }, character(1))
   bace_cor_rows[[length(bace_cor_rows) + 1L]] <- as.data.frame(
     c(list(Component = sprintf("\\quad %d. %s", i, bace_short_labels[[i]])),

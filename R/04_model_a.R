@@ -252,7 +252,7 @@ effect_block <- function(rows) {
     ci = fmt_ci(rows$ci95_low, rows$ci95_high, 2),
     t = fmt_num(rows$t, 2), df = as.character(round(rows$df, 1)),
     p = fmt_p(rows$p_fdr),
-    r = fmt_num(effect_r(rows$t, rows$df), 2),
+    r = fmt_r(effect_r(rows$t, rows$df), 2),
     check.names = FALSE, stringsAsFactors = FALSE
   )
 }
@@ -309,7 +309,7 @@ for (grp in names(BACE_GROUPS)) {
       t = fmt_num(sub$t, 2),
       df = as.character(round(sub$df, 1)),
       p = fmt_p(sub$p_fdr),
-      r = fmt_num(effect_r(sub$t, sub$df), 2),
+      r = fmt_r(effect_r(sub$t, sub$df), 2),
       check.names = FALSE, stringsAsFactors = FALSE
     ),
     file = file.path(TEX_DIR, paste0("model_a_condition_slopes", spec$suffix, ".tex")),
@@ -343,7 +343,7 @@ for (grp in names(BACE_GROUPS)) {
       ci = fmt_ci(sub$ci95_low, sub$ci95_high, 2),
       t = fmt_num(sub$t, 2), df = as.character(round(sub$df, 1)),
       p = fmt_p(sub$p),
-      r = fmt_num(effect_r(sub$t, sub$df), 2),
+      r = fmt_r(effect_r(sub$t, sub$df), 2),
       check.names = FALSE, stringsAsFactors = FALSE
     ),
     file = file.path(TEX_DIR, paste0("model_a_simple_slopes", spec$suffix, ".tex")),

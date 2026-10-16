@@ -79,8 +79,8 @@ for (i in seq_len(nrow(bace_reliability))) {
     Scale = paste0("\\quad ", bace_reliability$short_label[i]),
     Items = bace_reliability$n_items[i],
     Mean_SD = bace_reliability$Mean_SD[i],
-    alpha = fmt_num(bace_reliability$alpha[i], 2),
-    r = fmt_num(bace_reliability$mean_inter_item_r[i], 2),
+    alpha = fmt_r(bace_reliability$alpha[i], 2),
+    r = fmt_r(bace_reliability$mean_inter_item_r[i], 2),
     stringsAsFactors = FALSE
   )
 }
@@ -192,13 +192,13 @@ write_apa_table(
     Subscale = atamhs_reliability$subscale[atamhs_reliability$ai_type == "General-purpose AI"],
     Items = atamhs_reliability$n_items[atamhs_reliability$ai_type == "General-purpose AI"],
     gen_n = atamhs_reliability$n_complete[atamhs_reliability$ai_type == "General-purpose AI"],
-    gen_r = fmt_num(atamhs_reliability$estimate[atamhs_reliability$ai_type == "General-purpose AI"], 2),
+    gen_r = fmt_r(atamhs_reliability$estimate[atamhs_reliability$ai_type == "General-purpose AI"], 2),
     besp_n = atamhs_reliability$n_complete[atamhs_reliability$ai_type == "Bespoke AI"],
-    besp_r = fmt_num(atamhs_reliability$estimate[atamhs_reliability$ai_type == "Bespoke AI"], 2),
+    besp_r = fmt_r(atamhs_reliability$estimate[atamhs_reliability$ai_type == "Bespoke AI"], 2),
     # Matched on subscale_key rather than relying on both tables having been
     # built in the same row order.
-    r_tools = fmt_num(atamhs_difference_reliability$r_tools[diff_order], 2),
-    r_dd = fmt_num(atamhs_difference_reliability$reliability_difference[diff_order], 2),
+    r_tools = fmt_r(atamhs_difference_reliability$r_tools[diff_order], 2),
+    r_dd = fmt_r(atamhs_difference_reliability$reliability_difference[diff_order], 2),
     stringsAsFactors = FALSE
   ),
   file = file.path(TEX_DIR, "atamhs_reliability.tex"),

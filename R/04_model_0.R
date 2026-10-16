@@ -214,7 +214,7 @@ effect_block <- function(rows) {
     ci = fmt_ci(rows$ci95_low, rows$ci95_high, 2),
     t = fmt_num(rows$t, 2), df = as.character(round(rows$df, 1)),
     p = fmt_p(rows$p_fdr),
-    r = fmt_num(effect_r(rows$t, rows$df), 2),
+    r = fmt_r(effect_r(rows$t, rows$df), 2),
     check.names = FALSE, stringsAsFactors = FALSE
   )
 }

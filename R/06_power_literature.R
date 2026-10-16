@@ -392,11 +392,11 @@ write_apa_table(
       "2 (tool type, within) $\\times$ continuous concern/barrier score (between)",
       as.character(POWER_TARGET_N_CONCERN), as.character(POWER_TARGET_N_BARRIERS), "2",
       "Standardised (total variance = 1)",
-      paste(fmt_num(POWER_ICCS, 2), collapse = ", "),
-      "$r$ = 0.21", "$r$ = 0.24", "$r$ = 0.09", "$r$ = 0.20", "$r$ = 0.36",
+      paste(fmt_r(POWER_ICCS, 2), collapse = ", "),
+      "$r$ = .21", "$r$ = .24", "$r$ = .09", "$r$ = .20", "$r$ = .36",
       "Not specified (held at 0; false-positive check)",
       "Fixed at 0 (not part of any hypothesis)",
-      fmt_num(POWER_ALPHA, 2), format(POWER_NSIM, big.mark = ",")
+      fmt_r(POWER_ALPHA, 2), format(POWER_NSIM, big.mark = ",")
     ),
     Source = c(
       "Present study", "Present study (current full self-report $n$)",
@@ -429,15 +429,15 @@ power_cell <- function(key, icc) {
 
 power_spec <- list(
   list(key = "concern_li", label = "Mental health concern (psychological distress)",
-       target = "$r$ = 0.21", n_label = as.character(POWER_TARGET_N_CONCERN)),
+       target = "$r$ = .21", n_label = as.character(POWER_TARGET_N_CONCERN)),
   list(key = "concern_kosyluk", label = "\\quad Mental health concern (symptom severity, convergent)",
-       target = "$r$ = 0.24", n_label = as.character(POWER_TARGET_N_CONCERN)),
+       target = "$r$ = .24", n_label = as.character(POWER_TARGET_N_CONCERN)),
   list(key = "barriers_conservative", label = "Stigma barriers -- self-stigma (conservative)",
-       target = "$r$ = 0.09", n_label = as.character(POWER_TARGET_N_BARRIERS)),
+       target = "$r$ = .09", n_label = as.character(POWER_TARGET_N_BARRIERS)),
   list(key = "barriers_moderate", label = "Stigma barriers -- social stigma",
-       target = "$r$ = 0.20", n_label = as.character(POWER_TARGET_N_BARRIERS)),
+       target = "$r$ = .20", n_label = as.character(POWER_TARGET_N_BARRIERS)),
   list(key = "barriers_primary", label = "Stigma barriers -- help-seeking self-stigma (primary)",
-       target = "$r$ = 0.36", n_label = as.character(POWER_TARGET_N_BARRIERS)),
+       target = "$r$ = .36", n_label = as.character(POWER_TARGET_N_BARRIERS)),
   list(key = "practical_null", label = "Practical barriers (false-positive check)",
        target = "$b$ = 0", n_label = as.character(POWER_TARGET_N_BARRIERS))
 )
