@@ -3,7 +3,7 @@
 # intentions toward AI mental health tools -- i.e. do people whose care needs
 # went unmet turn toward AI as an alternative? This is the paper's primary
 # question about mental health and barriers to care (H1); whether it ALSO
-# changes the general-vs-bespoke preference gap (moderation) is exploratory,
+# changes the general-vs-purpose-built preference gap (moderation) is exploratory,
 # not a hypothesis this paper tests -- see the note on the main-effect
 # estimate below.
 #
@@ -106,13 +106,13 @@ for (outcome in MODEL_OUTCOMES) {
     if (is.null(fit)) next
 
     main_term <- paste0(pvar, "Yes")
-    interaction_term <- paste0("ai_typeBespoke AI:", main_term)
-    keep_terms <- c("ai_typeBespoke AI", main_term, interaction_term)
+    interaction_term <- paste0("ai_typePurpose-built AI:", main_term)
+    keep_terms <- c("ai_typePurpose-built AI", main_term, interaction_term)
 
     ct <- coefficient_table(fit, outcome = outcome_label, outcome_key = outcome,
                             predictor = plabel, predictor_key = pkey)
     ct$effect <- c(
-      "ai_typeBespoke AI" = "Tool type (bespoke - general)",
+      "ai_typePurpose-built AI" = "Tool type (purpose-built - general)",
       "Interaction" = "Tool type x predictor"
     )[ifelse(ct$term == interaction_term, "Interaction", ct$term)]
     ct$effect[ct$term == main_term] <- "Predictor (simple effect, general-purpose AI only)"
@@ -137,7 +137,7 @@ for (outcome in MODEL_OUTCOMES) {
       stringsAsFactors = FALSE
     )
 
-    # Bespoke-vs-general gap at each level of the (binary) predictor -- the
+    # Purpose-built-vs-general gap at each level of the (binary) predictor -- the
     # two-level analogue of Model A's -1SD/mean/+1SD simple slopes; there is
     # no "typical level" to interpolate since the predictor only has two
     # observed levels.
@@ -192,10 +192,10 @@ write_result_csv(model_0_slopes, "04_model_0_simple_slopes")
 # One table, two labelled blocks, rather than two separate tables: the
 # marginal main effect (does concern/treatment-seeking relate to
 # attitudes/intentions overall, averaged equally across general-purpose and
-# bespoke ratings -- H1, the paper's confirmatory question) and the ai_type x
+# purpose-built ratings -- H1, the paper's confirmatory question) and the ai_type x
 # predictor interaction (does that relationship ALSO differ by tool type --
 # exploratory, per the Present Study section's treatment of general-purpose-
-# vs-bespoke comparisons). Kept as one block-labelled table rather than a naive merge
+# vs-purpose-built comparisons). Kept as one block-labelled table rather than a naive merge
 # into a single generic coefficient table: the two blocks are genuinely
 # different quantities (an emmeans marginal contrast vs. a raw interaction
 # coefficient), and collapsing them into ordinary coefficient rows would risk
@@ -235,15 +235,15 @@ write_apa_table(
   header = c("Outcome", "Predictor", "$b$", "95\\% CI", "$t$", "$df$", "$p$", "$r$"),
   note = paste0(
     "Marginal main effect: $b$ is the estimated marginal difference (Yes minus No) in ",
-    "scale points (1--7), averaged equally over general-purpose and bespoke AI ratings. ",
-    "Interaction: $b$ is the change in the bespoke-minus-general gap when the predictor ",
+    "scale points (1--7), averaged equally over general-purpose and purpose-built AI ratings. ",
+    "Interaction: $b$ is the change in the purpose-built-minus-general gap when the predictor ",
     "is Yes rather than No. $r$ is the effect size $t/\\sqrt{t^2+df}$. $p$ values are ",
     "Benjamini-Hochberg adjusted within outcome, separately within each block, across ",
     "the three predictors."
   )
 )
 
-# No printed table for the bespoke-vs-general gap at each predictor level:
+# No printed table for the purpose-built-vs-general gap at each predictor level:
 # every ai_type x predictor interaction above is decisively null (p = .797,
 # .879), so a per-subgroup breakdown invites exactly the fallacy the null
 # interaction rules out -- a reader comparing which subgroup's gap happens to
@@ -313,13 +313,13 @@ for (outcome in MODEL_OUTCOMES) {
   if (is.null(fit)) next
 
   main_term <- paste0(PRIOR_AI_VAR, "Yes")
-  interaction_term <- paste0("ai_typeBespoke AI:", main_term)
-  keep_terms <- c("ai_typeBespoke AI", main_term, interaction_term)
+  interaction_term <- paste0("ai_typePurpose-built AI:", main_term)
+  keep_terms <- c("ai_typePurpose-built AI", main_term, interaction_term)
 
   ct <- coefficient_table(fit, outcome = outcome_label, outcome_key = outcome,
                           predictor = PRIOR_AI_LABEL, predictor_key = "prior_ai_use")
   ct$effect <- c(
-    "ai_typeBespoke AI" = "Tool type (bespoke - general)",
+    "ai_typePurpose-built AI" = "Tool type (purpose-built - general)",
     "Interaction" = "Tool type x predictor"
   )[ifelse(ct$term == interaction_term, "Interaction", ct$term)]
   ct$effect[ct$term == main_term] <- "Predictor (simple effect, general-purpose AI only)"
@@ -340,7 +340,7 @@ for (outcome in MODEL_OUTCOMES) {
     stringsAsFactors = FALSE
   )
 
-  # Bespoke-vs-general gap at each level of prior use, the same two-level
+  # Purpose-built-vs-general gap at each level of prior use, the same two-level
   # decomposition as CONCERN_PREDICTORS' simple slopes above.
   spec_formula <- stats::as.formula(paste("~ai_type |", PRIOR_AI_VAR))
   emm <- suppressMessages(emmeans::emmeans(fit, spec_formula))
@@ -398,8 +398,8 @@ write_apa_table(
   header = c("Outcome", "Predictor", "$b$", "95\\% CI", "$t$", "$df$", "$p$", "$r$"),
   note = paste0(
     "Marginal main effect: $b$ is the estimated marginal difference (Yes minus No) in ",
-    "scale points (1--7), averaged equally over general-purpose and bespoke AI ratings. ",
-    "Interaction: $b$ is the change in the bespoke-minus-general gap when the predictor ",
+    "scale points (1--7), averaged equally over general-purpose and purpose-built AI ratings. ",
+    "Interaction: $b$ is the change in the purpose-built-minus-general gap when the predictor ",
     "is Yes rather than No. $r$ is the effect size $t/\\sqrt{t^2+df}$. $p$ values are ",
     "Benjamini-Hochberg adjusted across the two outcomes, for the main effect and ",
     "interaction separately."

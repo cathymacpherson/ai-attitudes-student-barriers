@@ -2,7 +2,7 @@
 
 Mixed-effects analyses of the relationship between help-seeking barriers
 (BACE) and attitudes/behavioural intentions toward general-purpose versus
-bespoke generative AI tools for mental health, among Australian university
+purpose-built generative AI tools for mental health, among Australian university
 students.
 
 This repository contains the analysis code only. It expects a de-identified,

@@ -1,5 +1,5 @@
 # Barriers to care (BACE) and attitudes/intentions toward general-purpose
-# versus bespoke mental health AI, among university students (self-report).
+# versus purpose-built mental health AI, among university students (self-report).
 #
 # Reads a scored dataset from data/cleaned_scored_data.csv and writes tidy
 # result CSVs plus Overleaf-ready LaTeX table fragments to outputs/results/.

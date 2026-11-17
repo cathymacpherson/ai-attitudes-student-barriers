@@ -1,7 +1,7 @@
 # Configuration ---------------------------------------------------------------
 #
 # Barriers to care (BACE) and how they relate to attitudes and behavioural
-# intentions toward general-purpose versus bespoke mental health AI, among
+# intentions toward general-purpose versus purpose-built mental health AI, among
 # university students (self-report).
 
 # ---- Project paths ----------------------------------------------------------
@@ -70,8 +70,8 @@ MODEL_OUTCOMES <- c("att", "intent")
 # use throughout.
 MODEL_A_OUTCOMES <- MODEL_OUTCOMES
 
-TOOLS <- list(gen = "General-purpose AI", besp = "Bespoke AI")
-AI_TYPE_LEVELS <- c("General-purpose AI", "Bespoke AI")
+TOOLS <- list(gen = "General-purpose AI", besp = "Purpose-built AI")
+AI_TYPE_LEVELS <- c("General-purpose AI", "Purpose-built AI")
 
 # ---- Measures: BACE (Barriers to Access to Care Evaluation) -----------------
 #

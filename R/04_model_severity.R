@@ -1,5 +1,5 @@
 # Model 0-severity: does self-rated distress/interference severity relate to
-# -- or change the general-vs-bespoke gap in -- attitudes and intentions
+# -- or change the general-vs-purpose-built gap in -- attitudes and intentions
 # toward AI mental health tools? The same question as Model 0
 # (04_model_0.R), but with a CONTINUOUS current-severity operationalisation
 # rather than the binary reported_concern/sought_support/unmet_need history
@@ -93,10 +93,10 @@ for (outcome in MODEL_OUTCOMES) {
 
     ct <- coefficient_table(fit, outcome = outcome_label, outcome_key = outcome,
                             severity_scale = slabel, severity_key = skey)
-    interaction_term <- paste0("ai_typeBespoke AI:", sterm)
-    keep_terms <- c("ai_typeBespoke AI", sterm, interaction_term)
+    interaction_term <- paste0("ai_typePurpose-built AI:", sterm)
+    keep_terms <- c("ai_typePurpose-built AI", sterm, interaction_term)
     ct$effect <- c(
-      "ai_typeBespoke AI" = "Tool type (bespoke - general)",
+      "ai_typePurpose-built AI" = "Tool type (purpose-built - general)",
       "Interaction" = "Tool type x severity"
     )[ifelse(ct$term == interaction_term, "Interaction", ct$term)]
     ct$effect[ct$term == sterm] <- "Severity (simple effect, general-purpose AI only)"
@@ -195,7 +195,7 @@ write_result_csv(model_severity_condition_slopes, "04_model_severity_condition_s
 # attitudes/intentions overall, averaged equally across tool types -- H2, the
 # paper's confirmatory question) and the ai_type x severity interaction (does
 # that relationship ALSO differ by tool type -- exploratory, per the Present
-# Study section's treatment of general-purpose-vs-bespoke comparisons) are
+# Study section's treatment of general-purpose-vs-purpose-built comparisons) are
 # genuinely different quantities -- an emtrends marginal slope vs. a raw
 # interaction coefficient -- so they're kept as one table with two labelled
 # blocks rather than either two separate tables or a naive merge into
@@ -233,8 +233,8 @@ write_apa_table(
   header = c("Outcome", "Severity measure", "$b$", "95\\% CI", "$t$", "$df$", "$p$", "$r$"),
   note = paste0(
     "Marginal main effect: $b$ is the estimated slope of the severity item (1--10 ",
-    "scale) on the outcome, averaged equally over general-purpose and bespoke AI ",
-    "ratings. Interaction: $b$ is the change in the bespoke-minus-general gap per unit ",
+    "scale) on the outcome, averaged equally over general-purpose and purpose-built AI ",
+    "ratings. Interaction: $b$ is the change in the purpose-built-minus-general gap per unit ",
     "increase in the severity item. $r$ is the effect size $t/\\sqrt{t^2+df}$. $p$ ",
     "values are Benjamini-Hochberg adjusted within outcome, separately within each ",
     "block, across the two severity measures."

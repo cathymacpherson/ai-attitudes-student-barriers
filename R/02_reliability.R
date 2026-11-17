@@ -133,10 +133,10 @@ for (tool_key in names(TOOLS)) {
 atamhs_reliability <- do.call(rbind, atamhs_rel_rows)
 write_result_csv(atamhs_reliability, "02_atamhs_reliability")
 
-# ---- Reliability of the bespoke-minus-general difference ---------------------
+# ---- Reliability of the purpose-built-minus-general difference ---------------------
 # Every tool-type x predictor interaction in this paper (Models 0, severity
 # and A) is, for a two-level within-participant factor, a model of the
-# bespoke-minus-general difference. So the reliability of that difference --
+# purpose-built-minus-general difference. So the reliability of that difference --
 # not of either component subscale -- is what bounds those interaction terms.
 #
 # Two highly correlated measures leave little reliable variance in their
@@ -172,8 +172,8 @@ for (key in MODEL_OUTCOMES) {
   diff_rel_rows[[length(diff_rel_rows) + 1L]] <- data.frame(
     subscale = spec$label, subscale_key = key,
     n = nrow(paired),
-    sd_general = s_gen, sd_bespoke = s_besp, sd_difference = stats::sd(b - g),
-    r_general = r_gen, r_bespoke = r_besp, r_tools = r_tools,
+    sd_general = s_gen, sd_purpose_built = s_besp, sd_difference = stats::sd(b - g),
+    r_general = r_gen, r_purpose_built = r_besp, r_tools = r_tools,
     reliability_difference =
       (r_gen * s_gen^2 + r_besp * s_besp^2 - 2 * r_tools * s_gen * s_besp) / denominator,
     stringsAsFactors = FALSE
@@ -193,8 +193,8 @@ write_apa_table(
     Items = atamhs_reliability$n_items[atamhs_reliability$ai_type == "General-purpose AI"],
     gen_n = atamhs_reliability$n_complete[atamhs_reliability$ai_type == "General-purpose AI"],
     gen_r = fmt_r(atamhs_reliability$estimate[atamhs_reliability$ai_type == "General-purpose AI"], 2),
-    besp_n = atamhs_reliability$n_complete[atamhs_reliability$ai_type == "Bespoke AI"],
-    besp_r = fmt_r(atamhs_reliability$estimate[atamhs_reliability$ai_type == "Bespoke AI"], 2),
+    besp_n = atamhs_reliability$n_complete[atamhs_reliability$ai_type == "Purpose-built AI"],
+    besp_r = fmt_r(atamhs_reliability$estimate[atamhs_reliability$ai_type == "Purpose-built AI"], 2),
     # Matched on subscale_key rather than relying on both tables having been
     # built in the same row order.
     r_tools = fmt_r(atamhs_difference_reliability$r_tools[diff_order], 2),
@@ -207,8 +207,8 @@ write_apa_table(
   align = "lrrrrrrr",
   header = paste(
     "Subscale & Items &",
-    "\\multicolumn{2}{c}{General-purpose AI} & \\multicolumn{2}{c}{Bespoke AI} &",
-    "\\multicolumn{2}{c}{Bespoke $-$ general} \\\\",
+    "\\multicolumn{2}{c}{General-purpose AI} & \\multicolumn{2}{c}{Purpose-built AI} &",
+    "\\multicolumn{2}{c}{Purpose-built $-$ general} \\\\",
     "\\cmidrule(lr){3-4} \\cmidrule(lr){5-6} \\cmidrule(lr){7-8}",
     " & & $n$ & $r_{SB}$ & $n$ & $r_{SB}$ & $r_{12}$ & $r_{dd}$"
   ),

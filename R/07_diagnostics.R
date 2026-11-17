@@ -88,7 +88,7 @@ run_diagnostics_family <- function(family_label, predictor_keys, term_of, label_
       )
 
       main_term <- if (is_factor_term) paste0(term, "Yes") else term
-      interaction_term <- paste0("ai_typeBespoke AI:", main_term)
+      interaction_term <- paste0("ai_typePurpose-built AI:", main_term)
       ct_std <- coefficient_table(fit)
       ct_rob <- clubSandwich::coef_test(fit, vcov = "CR2", cluster = dat$participant_id)
 

@@ -130,7 +130,7 @@
 #   Maas & Hox (2005), Methodology, 1, 86-92. Reports power across a RANGE
 #   of intraclass correlations rather than one assumed
 #   value, since no external estimate of the within-participant correlation
-#   between a respondent's general-purpose and bespoke ratings is available
+#   between a respondent's general-purpose and purpose-built ratings is available
 #   in the literature (using this study's own ICC would defeat the purpose
 #   of an anchor independent of the collected data).
 
@@ -217,7 +217,7 @@ HYPOTHESES <- list(
 )
 
 # ---- Synthetic design -------------------------------------------------------
-# ai_type (bespoke 0/1) is within-participant, every participant contributes
+# ai_type (purpose-built 0/1) is within-participant, every participant contributes
 # both rows; predictor_c is a between-participant continuous score,
 # quantile-spaced so it is standard normal by construction. The ai_type main
 # effect itself is fixed at 0: it is not part of any hypothesis, and its
@@ -232,14 +232,14 @@ make_design <- function(n_participants) {
       seq_len(n_participants) / (n_participants + 1)
     )))
   )
-  rbind(cbind(base, bespoke = 0L), cbind(base, bespoke = 1L))
+  rbind(cbind(base, purpose_built = 0L), cbind(base, purpose_built = 1L))
 }
 
 build_model <- function(n_participants, icc, b_predictor) {
   simr::makeLmer(
-    y ~ bespoke + predictor_c + bespoke:predictor_c + (1 | participant_id),
-    fixef = c("(Intercept)" = 4, "bespoke" = 0, "predictor_c" = b_predictor,
-              "bespoke:predictor_c" = 0),
+    y ~ purpose_built + predictor_c + purpose_built:predictor_c + (1 | participant_id),
+    fixef = c("(Intercept)" = 4, "purpose_built" = 0, "predictor_c" = b_predictor,
+              "purpose_built:predictor_c" = 0),
     VarCorr = icc,
     sigma = sqrt(1 - icc),
     data = make_design(n_participants)
@@ -256,7 +256,7 @@ check_resid <- check_vc$vcov[check_vc$grp == "Residual"]
 
 stopifnot(
   isTRUE(all.equal(unname(lme4::fixef(check_model)[["predictor_c"]]), 0.36)),
-  isTRUE(all.equal(unname(lme4::fixef(check_model)[["bespoke:predictor_c"]]), 0)),
+  isTRUE(all.equal(unname(lme4::fixef(check_model)[["purpose_built:predictor_c"]]), 0)),
   isTRUE(all.equal(check_between, check_icc)),
   isTRUE(all.equal(check_resid, 1 - check_icc))
 )

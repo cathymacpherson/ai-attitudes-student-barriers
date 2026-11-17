@@ -1,5 +1,5 @@
 # Model A: does barrier-to-care severity relate to -- or change the
-# general-vs-bespoke gap in -- attitudes towards, and intentions to use, AI
+# general-vs-purpose-built gap in -- attitudes towards, and intentions to use, AI
 # mental health tools?
 #
 #   outcome ~ ai_type * bace_component + age_c + gender_adj + education_c
@@ -84,10 +84,10 @@ for (outcome in MODEL_A_OUTCOMES) {
 
     ct <- coefficient_table(fit, outcome = outcome_label, outcome_key = outcome,
                             bace_scale = blabel, bace_key = bkey)
-    interaction_term <- paste0("ai_typeBespoke AI:", bterm)
-    keep_terms <- c("ai_typeBespoke AI", bterm, interaction_term)
+    interaction_term <- paste0("ai_typePurpose-built AI:", bterm)
+    keep_terms <- c("ai_typePurpose-built AI", bterm, interaction_term)
     ct$effect <- c(
-      "ai_typeBespoke AI" = "Tool type (bespoke - general)",
+      "ai_typePurpose-built AI" = "Tool type (purpose-built - general)",
       "Interaction" = "Tool type x BACE"
     )[ifelse(ct$term == interaction_term, "Interaction", ct$term)]
     ct$effect[ct$term == bterm] <- "BACE (simple effect, general-purpose AI only)"
@@ -116,9 +116,9 @@ for (outcome in MODEL_A_OUTCOMES) {
 
     # BACE slope WITHIN each ai_type condition separately -- the complementary
     # decomposition of the same interaction to the simple-slopes table below:
-    # that table fixes a BACE level and asks how big the general-vs-bespoke
+    # that table fixes a BACE level and asks how big the general-vs-purpose-built
     # gap is; this asks, within general-purpose ratings alone and within
-    # bespoke ratings alone, how strongly BACE predicts the outcome.
+    # purpose-built ratings alone, how strongly BACE predicts the outcome.
     cond_trend <- emmeans::emtrends(fit, "ai_type", var = bterm)
     cond_trend_sm <- summary(cond_trend, infer = c(TRUE, TRUE))
     condition_slope_rows[[length(condition_slope_rows) + 1L]] <- data.frame(
@@ -282,8 +282,8 @@ for (grp in names(BACE_GROUPS)) {
     header = c("Outcome", "BACE scale", "$b$", "95\\% CI", "$t$", "$df$", "$p$", "$r$"),
     note = paste0(
       "Marginal main effect: $b$ is the estimated slope of the BACE score (0--3 scale) ",
-      "on the outcome, averaged equally over general-purpose and bespoke AI ratings. ",
-      "Interaction: $b$ is the change in the bespoke-minus-general gap per unit ",
+      "on the outcome, averaged equally over general-purpose and purpose-built AI ratings. ",
+      "Interaction: $b$ is the change in the purpose-built-minus-general gap per unit ",
       "increase in the BACE score. $r$ is the effect size $t/\\sqrt{t^2+df}$. $p$ ",
       "values are Benjamini-Hochberg adjusted within outcome, separately within each ",
       "block, across these three ",
@@ -347,12 +347,12 @@ for (grp in names(BACE_GROUPS)) {
       check.names = FALSE, stringsAsFactors = FALSE
     ),
     file = file.path(TEX_DIR, paste0("model_a_simple_slopes", spec$suffix, ".tex")),
-    caption = sprintf("Bespoke-vs-general gap at low, typical, and high barrier severity (%s BACE components)", spec$label),
+    caption = sprintf("Purpose-built-vs-general gap at low, typical, and high barrier severity (%s BACE components)", spec$label),
     label = paste0("tab:model-a-slopes", spec$label_suffix),
     align = "lllrcrrcr",
     header = c("Outcome", "BACE scale", "BACE level", "$b$", "95\\% CI", "$t$", "$df$", "$p$", "$r$"),
     note = paste0(
-      "$b$ is the bespoke-minus-general difference in scale points (1--7) at that ",
+      "$b$ is the purpose-built-minus-general difference in scale points (1--7) at that ",
       "level of the BACE score (-1 $SD$/mean/+1 $SD$ from the sample mean). $r$ is the ",
       "effect size $t/\\sqrt{t^2+df}$."
     )

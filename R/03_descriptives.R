@@ -292,10 +292,10 @@ write_apa_table(
 atamhs_desc_rows <- list()
 for (key in MODEL_OUTCOMES) {
   gen <- long[[key]][long$ai_type == "General-purpose AI"]
-  besp <- long[[key]][long$ai_type == "Bespoke AI"]
+  besp <- long[[key]][long$ai_type == "Purpose-built AI"]
   atamhs_desc_rows[[length(atamhs_desc_rows) + 1L]] <- data.frame(
     Subscale = ANALYSIS_SCALES[[key]]$label,
-    General = mean_sd(gen, 2), Bespoke = mean_sd(besp, 2),
+    General = mean_sd(gen, 2), Purpose_built = mean_sd(besp, 2),
     stringsAsFactors = FALSE
   )
 }
@@ -307,7 +307,7 @@ write_apa_table(
   caption = "ATAMHS subscale means and standard deviations by AI tool type",
   label = "tab:atamhs-descriptives",
   align = "lrr",
-  header = c("Subscale", "General-purpose AI", "Bespoke AI"),
+  header = c("Subscale", "General-purpose AI", "Purpose-built AI"),
   note = "Cells are $M$ ($SD$); all subscales are scored 1--7."
 )
 
@@ -315,7 +315,7 @@ write_apa_table(
 # Two questions, one model per outcome:
 #   (a) are attitudes/intentions favourable at all, overall and within each
 #       prior-GenAI-use group, relative to the scale midpoint?
-#   (b) does either differ between general-purpose and bespoke tools?
+#   (b) does either differ between general-purpose and purpose-built tools?
 #
 #   (outcome - 4) ~ ai_type + ai_mh_use + age_c + gender_adj + education_c
 #                   + (1 | participant_id)
@@ -395,7 +395,7 @@ for (outcome in MODEL_OUTCOMES) {
         groups$upper.CL[j] + SCALE_MIDPOINT, groups$t.ratio[j], groups$df[j],
         groups$p.value[j], groups$emmean[j] / sd_total, "d", "midpoint_group")
   }
-  add("Bespoke $-$ general-purpose", tool$estimate, tool$lower.CL, tool$upper.CL,
+  add("Purpose-built $-$ general-purpose", tool$estimate, tool$lower.CL, tool$upper.CL,
       tool$t.ratio, tool$df, tool$p.value, cohens_dz_ai_type(dat, outcome),
       "dz", "tool_type")
 }
@@ -436,7 +436,7 @@ write_apa_table(
   file = file.path(TEX_DIR, "descriptive_baselines.tex"),
   caption = paste0(
     "Attitudes and intentions relative to the scale midpoint, and the ",
-    "bespoke-versus-general-purpose contrast"
+    "purpose-built-versus-general-purpose contrast"
   ),
   label = "tab:descriptive-baselines",
   align = "lrcrrrr",
@@ -475,7 +475,7 @@ focal_matrices <- list()
 focal_n <- list()
 
 for (at in levels(long$ai_type)) {
-  suffix <- if (at == "Bespoke AI") "bespoke" else "general"
+  suffix <- if (at == "Purpose-built AI") "purpose_built" else "general"
   block <- long[long$ai_type == at, , drop = FALSE]
 
   # ATAMHS subscales as rows, BACE scales as columns: the outer loop is over
@@ -504,7 +504,7 @@ for (at in levels(long$ai_type)) {
   focal_n[[suffix]] <- sum(!is.na(block$bace_total))
 }
 
-# One table for both AI types (general-purpose and bespoke measured the same
+# One table for both AI types (general-purpose and purpose-built measured the same
 # BACE components against the same two outcomes) rather than two identical-
 # shape tables side by side -- multicolumn header, same convention as
 # atamhs_reliability.tex above. Header rows and short_label split original
@@ -526,7 +526,7 @@ for (i in seq_along(bace_vars)) {
   focal_rows[[length(focal_rows) + 1L]] <- data.frame(
     `BACE component` = paste0("\\quad ", bace_short_labels[[bv]]),
     gen1 = focal_matrices[["general"]][i, 1], gen2 = focal_matrices[["general"]][i, 2],
-    besp1 = focal_matrices[["bespoke"]][i, 1], besp2 = focal_matrices[["bespoke"]][i, 2],
+    besp1 = focal_matrices[["purpose_built"]][i, 1], besp2 = focal_matrices[["purpose_built"]][i, 2],
     stringsAsFactors = FALSE, check.names = FALSE
   )
 }
@@ -544,7 +544,7 @@ write_apa_table(
   align = "lrrrr",
   header = paste(
     "BACE component &",
-    "\\multicolumn{2}{c}{General-purpose AI} & \\multicolumn{2}{c}{Bespoke AI} \\\\",
+    "\\multicolumn{2}{c}{General-purpose AI} & \\multicolumn{2}{c}{Purpose-built AI} \\\\",
     "\\cmidrule(lr){2-3} \\cmidrule(lr){4-5}",
     paste(c("", outcome_short_labels, outcome_short_labels), collapse = " & ")
   ),

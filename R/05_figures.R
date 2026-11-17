@@ -5,7 +5,7 @@
 # estimate with an interval. Significance is carried by shape alone (filled
 # vs. open point), both plain black, so it survives greyscale print.
 #
-# Figures 2 and 3: does the bespoke-vs-general gap close as barriers
+# Figures 2 and 3: does the purpose-built-vs-general gap close as barriers
 # increase, for the core (H3/H4) and exploratory BACE components
 # respectively? Colour there marks AI type identity, not significance.
 #
@@ -44,7 +44,7 @@ message("05_figures")
 COLOUR_SIG <- "#000000"
 COLOUR_NS <- "#000000"
 COLOUR_GENERAL <- "#0D366B"
-COLOUR_BESPOKE <- "#EB6834"
+COLOUR_PURPOSE_BUILT <- "#EB6834"
 
 # "Times", not "Times New Roman": the renderer used to build the figures
 # does not recognise the latter as an installed family name.
@@ -123,7 +123,7 @@ fig1 <- ggplot2::ggplot(
 
 save_figure(fig1, "model_0_predictors", width = 9, height = 3.5)
 
-# ---- Figures 2-3: does the bespoke-vs-general gap close as barriers increase? --
+# ---- Figures 2-3: does the purpose-built-vs-general gap close as barriers increase? --
 # Refits the interaction model per outcome x BACE component (04_model_a.R
 # keeps coefficient tables, not the fitted objects) and predicts across the
 # observed BACE range, rather than just the three simple-slopes points, so
@@ -182,8 +182,8 @@ bace_interaction_plot <- function(predictions) {
   ) +
     ggplot2::geom_ribbon(ggplot2::aes(ymin = lower.CL, ymax = upper.CL), alpha = 0.15, colour = NA) +
     ggplot2::geom_line(linewidth = 0.8) +
-    ggplot2::scale_colour_manual(values = c("General-purpose AI" = COLOUR_GENERAL, "Bespoke AI" = COLOUR_BESPOKE)) +
-    ggplot2::scale_fill_manual(values = c("General-purpose AI" = COLOUR_GENERAL, "Bespoke AI" = COLOUR_BESPOKE)) +
+    ggplot2::scale_colour_manual(values = c("General-purpose AI" = COLOUR_GENERAL, "Purpose-built AI" = COLOUR_PURPOSE_BUILT)) +
+    ggplot2::scale_fill_manual(values = c("General-purpose AI" = COLOUR_GENERAL, "Purpose-built AI" = COLOUR_PURPOSE_BUILT)) +
     ggplot2::facet_grid(outcome ~ component) +
     ggplot2::labs(
       x = "BACE component score (0-3)", y = "Predicted score (1-7)",
