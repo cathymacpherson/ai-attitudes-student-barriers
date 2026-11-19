@@ -28,9 +28,8 @@ FIG_DIR <- file.path(OUT_DIR, "figures")
 
 # ---- Sample definition -------------------------------------------------------
 
-# Self-report only: two parent/carer respondents report on a child, a
-# different population and questionnaire target, and are too few (n = 2) to
-# analyse on their own.
+# Self-report only: any parent/carer respondents report on a child, a
+# different population and questionnaire target.
 DROP_PARENT_RESPONDENTS <- TRUE
 
 # BACE (Barriers to Access to Care Evaluation) is shown only to respondents
@@ -184,8 +183,6 @@ CONFIDENCE_SCORES <- c(
   "Very confident" = 4,
   "Extremely confident" = 5
 )
-
-CATEGORY_LAST <- c("Other (please specify)", "Other", "Prefer not to say")
 
 # ---- Inference ---------------------------------------------------------------
 #

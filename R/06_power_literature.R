@@ -39,8 +39,8 @@
 #   zero-order correlation between psychological distress (PHQ-2 + GAD-2
 #   combined) and intention to adopt an AI mental health chatbot at r = .21
 #   (p < .01) -- a direct, already-standardised anchor, and the nonuser
-#   subgroup is the better match to this study's SONA sample (mostly not
-#   existing AI-mental-health-tool users) than their user subgroup, whose
+#   subgroup is the better match to a general student sample than their user
+#   subgroup, whose
 #   correlations run implausibly high (e.g. self-stigma-with-intention r =
 #   .07 among nonusers vs the same pair's near-universal r > .6 for every
 #   predictor among users, suggestive of common-method inflation in that

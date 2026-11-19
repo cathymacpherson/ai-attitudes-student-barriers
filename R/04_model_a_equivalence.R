@@ -1,7 +1,7 @@
 # Equivalence tests for the Model A main effects.
 #
-# Model A returns a non-significant BACE main effect for every component and
-# both outcomes. On its own that is only a failure to detect: it does not
+# A non-significant Model A main effect is, on its own, only a failure to
+# detect: it does not
 # distinguish "there is no useful relationship here" from "this sample could
 # not have found one". These tests make the distinction, by asking whether
 # effects the size of the published ones can be rejected.
@@ -15,8 +15,8 @@
 # The bounds are not invented here. EQUIVALENCE_BENCHMARKS (00_config.R)
 # carries the same three published stigma effects the a priori power analysis
 # was anchored to, so the power table and this one answer the same question
-# from opposite sides: 06_power_literature.R says the design could detect
-# r = .36 with ~100% power, and this step says r = .36 is rejected.
+# from opposite sides: 06_power_literature.R asks whether the design could
+# detect effects of that size, and this step asks whether they can be rejected.
 #
 # Everything is converted to the correlation metric rather than the bounds
 # being converted to each model's raw scale. The ATAMHS outcomes are 1--7 and

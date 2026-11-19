@@ -21,17 +21,14 @@
 #   unmet_need        -- ever wanted/considered support but didn't or
 #     couldn't get it (concern-reporters only; respondents who preferred not
 #     to say on mhs_seek are excluded).
-# Per-predictor n grows with each sample refresh -- see
-# 04_model_0_fit_summary.csv for the current counts rather than a number
-# fixed at whatever n this comment was last edited at.
+# Per-predictor n is in 04_model_0_fit_summary.csv.
 #
-# sought_support and unmet_need are NOT mutually exclusive -- a substantial
-# share of respondents who sought support also report an unmet need (e.g.
-# wanting more than they are currently receiving; see the note on
-# model_0.tex for the current overlap count), which is why they
-# are two separate binary predictors rather than one combined category --
-# folding them together would force an arbitrary priority ordering onto a real,
-# substantial overlap. See 01_load_prepare.R for the derivation.
+# sought_support and unmet_need are NOT mutually exclusive -- a respondent who
+# sought support can also report an unmet need (e.g. wanting more than they
+# are currently receiving), which is why they are two separate binary
+# predictors rather than one combined category -- folding them together would
+# force an arbitrary priority ordering onto the overlap. See
+# 01_load_prepare.R for the derivation.
 #
 # ai_type is within-participant; each predictor is a purely between-
 # participant characteristic, so no within/between decomposition is needed,
@@ -244,11 +241,9 @@ write_apa_table(
 )
 
 # No printed table for the purpose-built-vs-general gap at each predictor level:
-# every ai_type x predictor interaction above is decisively null (p = .797,
-# .879), so a per-subgroup breakdown invites exactly the fallacy the null
-# interaction rules out -- a reader comparing which subgroup's gap happens to
-# clear p < .05 and concluding the gap differs by group, when the interaction
-# test already says it doesn't. The underlying numbers are still available in
+# the interaction test above is what answers whether the gap differs by group,
+# and a per-subgroup breakdown invites comparing which subgroup's gap happens
+# to clear p < .05 instead. The underlying numbers are still available in
 # 04_model_0_simple_slopes.csv (written above) for anyone who wants them.
 
 message("  fitted ", nrow(model_0_fits), " models across ", length(MODEL_OUTCOMES),

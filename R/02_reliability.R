@@ -31,9 +31,8 @@ for (key in names(BACE_SUBSCALES)) {
   # Subscale scores are item means, so they are continuous: the bands are
   # [0, 1], (1, 2) and [2, 3], and are reported as a partition (they sum to
   # 100%) rather than as two tails, which read misleadingly as complementary.
-  # A barriers measure on which most of a sample scores "not at all" or "a
-  # little" has little variance left to relate to anything, so this split
-  # bounds how much any BACE association in this sample could show.
+  # A barriers measure with little spread has little variance left to relate
+  # to anything, so this split shows how much room any BACE association had.
   score <- participants[[paste0("bace_", key)]]
   score <- score[!is.na(score)]
   rel_rows[[length(rel_rows) + 1L]] <- data.frame(

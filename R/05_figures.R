@@ -5,15 +5,14 @@
 # estimate with an interval. Significance is carried by shape alone (filled
 # vs. open point), both plain black, so it survives greyscale print.
 #
-# Figures 2 and 3: does the purpose-built-vs-general gap close as barriers
+# Figures 2 and 3: does the purpose-built-vs-general gap change as barriers
 # increase, for the core (H3/H4) and exploratory BACE components
 # respectively? Colour there marks AI type identity, not significance.
 #
 # No figure for the overall tool-type effect (descriptive_baselines.tex): with
 # only two outcomes and no further breakdown, the table already says
 # everything a two-point dot-and-whisker plot would. No figure for Model
-# severity (H2) either: every effect there is null, so a plot would show
-# nothing a table doesn't already say.
+# severity (H2) either: its table already says everything a plot would.
 
 if (!exists("SETUP_DONE")) {
   .p <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
@@ -123,16 +122,14 @@ fig1 <- ggplot2::ggplot(
 
 save_figure(fig1, "model_0_predictors", width = 9, height = 3.5)
 
-# ---- Figures 2-3: does the purpose-built-vs-general gap close as barriers increase? --
+# ---- Figures 2-3: does the purpose-built-vs-general gap change as barriers increase? --
 # Refits the interaction model per outcome x BACE component (04_model_a.R
 # keeps coefficient tables, not the fitted objects) and predicts across the
 # observed BACE range, rather than just the three simple-slopes points, so
-# the convergence is visible as a smooth trend rather than three dots. Core
-# and exploratory components get their own figure, same split as Model A's
-# own tables (model_a.tex vs. model_a_exploratory.tex): Figure 2 is the
-# confirmatory (H3/H4) story; Figure 3 is where the actual significant
-# effect lives (attitudinal/treatment-belief), with instrumental/practical
-# and label avoidance alongside it for comparison.
+# any change in the gap is visible as a smooth trend rather than three dots.
+# Core and exploratory components get their own figure, same split as Model
+# A's own tables (model_a.tex vs. model_a_exploratory.tex): Figure 2 is the
+# confirmatory (H3/H4) set; Figure 3 the exploratory components.
 
 bace_interaction_predictions <- function(bace_keys) {
   pred_rows <- list()

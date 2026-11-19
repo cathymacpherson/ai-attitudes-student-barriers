@@ -107,7 +107,7 @@ for (outcome in MODEL_OUTCOMES) {
     coef_rows[[length(coef_rows) + 1L]] <- ct[ct$term %in% keep_terms, , drop = FALSE]
 
     # Marginal main effect, averaged equally over both ai_type levels via
-    # emtrends -- same fix as Model 0's/Model A's own main effects, since
+    # emtrends -- same approach as Model 0's/Model A's own main effects, since
     # the raw sterm coefficient above is the simple effect among
     # general-purpose-AI ratings only.
     main_trend <- emmeans::emtrends(fit, ~1, var = sterm)
@@ -244,9 +244,9 @@ write_apa_table(
 # No printed table for the severity slope within each tool-type condition, or
 # for the tool-type gap at each severity level: both are decompositions of
 # the ai_type x severity interaction above, sliced two different ways, and
-# every one of those interactions is null. Printing either breakdown invites
-# comparing which condition/level happens to clear p < .05 as evidence of a
-# real difference, which the null interaction already rules out. The
+# the interaction test is what answers whether the gap differs. Printing
+# either breakdown invites comparing which condition/level happens to clear
+# p < .05 as evidence of a real difference instead. The
 # underlying numbers (with t/df) are still in
 # 04_model_severity_condition_slopes.csv and
 # 04_model_severity_simple_slopes.csv for anyone who wants them.

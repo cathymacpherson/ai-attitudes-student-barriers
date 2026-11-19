@@ -102,7 +102,7 @@ for (outcome in MODEL_A_OUTCOMES) {
     # simple effect among general-purpose-AI ratings only -- the marginal
     # effect, averaged equally over both ai_type levels via emtrends, is the
     # properly population-averaged answer to "does barrier severity relate
-    # to attitudes/intentions in general" (same fix as Model 0's main
+    # to attitudes/intentions in general" (same approach as Model 0's main
     # effects; see 04_model_0.R).
     main_trend <- emmeans::emtrends(fit, ~1, var = bterm)
     main_trend_sm <- summary(main_trend, infer = c(TRUE, TRUE))
@@ -200,7 +200,7 @@ for (i in seq_len(nrow(families))) {
   model_a_main_effect$p_fdr[mask] <- stats::p.adjust(model_a_main_effect$p[mask], method = P_ADJUST_METHOD)
 }
 
-# BACE x ai_type condition: within outcome, across the (now three, not six)
+# BACE x ai_type condition: within outcome, across the three
 # BACE components in that family x 2 conditions -- its own family, since it
 # is a different question (does BACE predict within this condition alone)
 # from both the interaction test above and the marginal main effect just

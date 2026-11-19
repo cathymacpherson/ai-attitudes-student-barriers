@@ -57,12 +57,11 @@ write_apa_table(
 #
 # Estimated marginal means use weights = "proportional". The default (equal
 # weighting of covariate levels) would average over gender as if the sample
-# were half male, when it is 73% female, shifting every mean by ~0.3 of a
-# scale point and reversing the prior-use midpoint result. Proportional
+# were evenly split, which shifts the means whenever it is not. Proportional
 # weighting reproduces the sample's own composition.
 #
-# No ai_type x ai_mh_use term: that interaction is null on both outcomes
-# (04_model_0.R), and all three reported quantities are estimable without it.
+# No ai_type x ai_mh_use term: that interaction is tested in 04_model_0.R, and
+# all three reported quantities are estimable without it.
 
 SCALE_MIDPOINT <- 4
 
@@ -239,7 +238,7 @@ for (at in levels(long$ai_type)) {
 # atamhs_reliability.tex above. Header rows and short_label split original
 # vs. exploratory BACE components, matching bace_subscales.tex
 # (R/02_reliability.R) -- not escape = TRUE here (that would mangle the
-# "\quad" indentation), same tradeoff as the income rows in demographics.tex.
+# "\quad" indentation).
 focal_rows <- list()
 last_exploratory <- NA
 for (i in seq_along(bace_vars)) {
