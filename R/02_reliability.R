@@ -18,10 +18,10 @@ message("02_reliability")
 
 raw <- utils::read.csv(DATA_FILE, stringsAsFactors = FALSE, check.names = FALSE)
 raw_p <- raw[
-  raw$ResponseId %in% participants$participant_id,
+  raw$participant_id %in% participants$participant_id,
   , drop = FALSE
 ]
-raw_p <- raw_p[match(participants$participant_id, raw_p$ResponseId), , drop = FALSE]
+raw_p <- raw_p[match(participants$participant_id, raw_p$participant_id), , drop = FALSE]
 
 rel_rows <- list()
 for (key in names(BACE_SUBSCALES)) {

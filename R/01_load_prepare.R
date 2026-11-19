@@ -43,15 +43,15 @@ if (DROP_PARENT_RESPONDENTS) {
 }
 
 participants <- data.frame(
-  participant_id = as.character(raw_p$ResponseId),
+  participant_id = as.character(raw_p$participant_id),
   stringsAsFactors = FALSE
 )
 
 # ---- Demographics ------------------------------------------------------------
 
-age_text <- if ("demo_age_1_TEXT" %in% names(raw_p)) raw_p$demo_age_1_TEXT else raw_p$demo_age
+# Age in years; blank if not reported.
 participants$age <- suppressWarnings(as.numeric(
-  sub("^.*?(-?[0-9]+(\\.[0-9]+)?).*$", "\\1", trimws(as.character(age_text)))
+  sub("^.*?(-?[0-9]+(\\.[0-9]+)?).*$", "\\1", trimws(as.character(raw_p$demo_age)))
 ))
 
 gender_raw <- trimws(as.character(raw_p$demo_gender))
@@ -84,19 +84,6 @@ if (BLANK_OTHER_GENDER) {
 }
 participants$gender_adj <- droplevels(participants$gender_adj)
 
-# Cultural background: strip the "(e.g. ...)" example list Qualtrics appends
-# to each option.
-cultural_group <- trimws(sub("\\s*\\(e\\.g\\..*$", "",
-                             trimws(as.character(raw_p$demo_cultural_group))))
-cultural_group[!nzchar(cultural_group)] <- NA_character_
-participants$cultural_group <- factor(
-  cultural_group,
-  levels = c(
-    CULTURAL_GROUP_ORDER,
-    setdiff(sort(unique(stats::na.omit(cultural_group))), CULTURAL_GROUP_ORDER)
-  )
-)
-
 # GenAI use frequency. Respondents who said "No"/"Not sure" to ever having
 # used GenAI were not shown the frequency item and are scored 0.
 genai_freq <- map_scores(raw_p$gai_s_freq, GENAI_FREQUENCY_SCORES)
@@ -118,17 +105,6 @@ participants$ai_mh_use <- factor(
 )
 
 participants$education <- map_scores(raw_p$demo_education, EDUCATION_SCORES)
-
-# EDUCATION_SCORES has no "Prefer not to say" entry (it's not an ordinal
-# education level), so map_scores() above returns NA for it same as for a
-# genuinely blank response. Kept separately here so descriptives can still
-# report it as its own category rather than silently folding it into missing.
-participants$education_raw <- trimws(as.character(raw_p$demo_education))
-
-income_raw <- trimws(as.character(raw_p$demo_income))
-income_raw[!nzchar(income_raw)] <- NA_character_
-participants$income <- factor(unname(INCOME_LABELS[income_raw]),
-                              levels = unname(INCOME_LABELS))
 
 participants$age_c <- grand_center(participants$age)
 participants$education_c <- grand_center(participants$education)
@@ -256,7 +232,7 @@ if (RESTRICT_TO_CONCERN_REPORTERS) {
 # ---- Long frame: one row per participant per AI tool type -------------------
 # Self-report only, so every row here uses the "_s" (self) item prefix.
 
-raw_by_id <- raw_p[match(participants$participant_id, as.character(raw_p$ResponseId)), , drop = FALSE]
+raw_by_id <- raw_p[match(participants$participant_id, as.character(raw_p$participant_id)), , drop = FALSE]
 
 blocks <- list()
 for (tool_key in names(TOOLS)) {
@@ -283,23 +259,6 @@ write_result_csv(participants, "01_participants")
 write_result_csv(long, "01_analysis_long")
 
 sample_flow <- do.call(rbind, flow)
-
-# Completion time: not a filtering step (no one is included/excluded by it),
-# so appended after the funnel rather than added via add_step(). Median (IQR)
-# rather than mean (SD): Duration (in seconds) is wall-clock time from start
-# to submission, and a handful of respondents leave the survey open for hours
-# before returning to finish it, which would badly distort a mean.
-duration_min <- as.numeric(raw_p[["Duration (in seconds)"]]) / 60
-duration_q <- stats::quantile(duration_min, c(0.25, 0.5, 0.75), na.rm = TRUE)
-sample_flow <- rbind(
-  sample_flow,
-  data.frame(
-    step = "Median completion time (IQR), minutes",
-    n = sprintf("%s [%s, %s]", fmt_num(duration_q[2], 1),
-                fmt_num(duration_q[1], 1), fmt_num(duration_q[3], 1)),
-    stringsAsFactors = FALSE
-  )
-)
 # Numbers are still computed and saved (00_sample_flow.csv) for reference;
 # no sample_flow.tex table is written.
 write_result_csv(sample_flow, "00_sample_flow")

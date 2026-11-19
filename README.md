@@ -39,9 +39,16 @@ session.
 
 ## Data
 
-Place a de-identified, scored CSV at `data/cleaned_scored_data.csv`. Expected
-columns are documented by the item-scoring logic in `R/01_load_prepare.R`
-and the questionnaire structure in `R/00_config.R`.
+Place a de-identified, scored CSV at `data/ai_attitudes_student_barriers.csv`,
+with its codebook at `data/codebook.csv`. Expected columns are documented by
+the item-scoring logic in `R/01_load_prepare.R` and the questionnaire
+structure in `R/00_config.R`.
+
+The dataset contains only the variables needed to reproduce the results.
+Variables used solely to describe the sample (household income, cultural
+background, completion time, and the mental health characteristics not used
+in any model) are not included, so the sample- and mental-health-
+characteristics tables are not produced here.
 
 ## Requirements
 
@@ -58,7 +65,7 @@ absent in lme4 1.x.
 |---|---|
 | `01_load_prepare.R` | Analysis frames (`participants`, `long`) |
 | `02_reliability.R` | Internal consistency of the BACE and ATAMHS subscales |
-| `03_descriptives.R` | Demographics, descriptives, BACE x ATAMHS correlations |
+| `03_descriptives.R` | ATAMHS descriptives, BACE x ATAMHS correlations |
 | `04_model_0.R` | Mental health concern / treatment-seeking history predictors |
 | `04_model_severity.R` | Continuous symptom-severity predictors |
 | `04_model_a.R` | BACE (barriers to care) predictors |

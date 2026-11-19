@@ -21,7 +21,7 @@ find_project_root <- function(start = getwd()) {
 }
 
 ROOT <- find_project_root()
-DATA_FILE <- file.path(ROOT, "data", "cleaned_scored_data.csv")
+DATA_FILE <- file.path(ROOT, "data", "ai_attitudes_student_barriers.csv")
 OUT_DIR <- file.path(ROOT, "outputs", "results")
 TEX_DIR <- file.path(OUT_DIR, "tables")
 FIG_DIR <- file.path(OUT_DIR, "figures")
@@ -77,7 +77,7 @@ AI_TYPE_LEVELS <- c("General-purpose AI", "Purpose-built AI")
 #
 # Self-report version. Mean of available items (not a sum), per Clement et
 # al. (2012); no reverse-scored items. Scores are read pre-computed from
-# cleaned_scored_data.csv in 01_load_prepare.R; the item lists below are
+# the dataset in 01_load_prepare.R; the item lists below are
 # needed only for the reliability check in 02_reliability.R.
 
 # ---- Equivalence (TOST) benchmarks ------------------------------------------
@@ -183,33 +183,6 @@ CONFIDENCE_SCORES <- c(
   "Moderately confident" = 3,
   "Very confident" = 4,
   "Extremely confident" = 5
-)
-CULTURAL_GROUP_ORDER <- c(
-  "Oceanian",
-  "North-West European",
-  "Southern and Eastern European",
-  "North African and Middle Eastern",
-  "South-East Asian",
-  "North-East Asian",
-  "Southern and Central Asian",
-  "People of the Americas",
-  "Sub-Saharan African"
-)
-
-# Household income. The raw item states a weekly and an annual range
-# together; only the annual figure is kept for the table.
-INCOME_LABELS <- c(
-  "$0 - $599 per week ($0 - $31,199 per year)" = "$0 - $31,199",
-  "$600 - $999 per week ($31,200 - $51,999 per year)" = "$31,200 - $51,999",
-  "$1,000 - $1,599 per week ($52,000 - $83,199 per year)" = "$52,000 - $83,199",
-  "$1,600 - $2,399 per week ($83,200 - $124,799 per year)" = "$83,200 - $124,799",
-  "$2,400 - $3,199 per week ($124,800 - $166,399 per year)" = "$124,800 - $166,399",
-  "$3,200 - $3,999 per week ($166,400 - $207,999 per year)" = "$166,400 - $207,999",
-  "$4,000 - $5,199 per week ($208,000 - $268,399 per year)" = "$208,000 - $268,399",
-  "$5,200 - $6,399 per week ($268,400 - $332,799 per year)" = "$268,400 - $332,799",
-  "$6,400 - $7,999 per week ($332,800 - $415,999 per year)" = "$332,800 - $415,999",
-  "$8,000+ per week ($416,000+ per year)" = "$416,000+",
-  "Prefer not to say" = "Prefer not to say"
 )
 
 CATEGORY_LAST <- c("Other (please specify)", "Other", "Prefer not to say")
