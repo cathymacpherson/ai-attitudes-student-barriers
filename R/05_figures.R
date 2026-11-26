@@ -8,11 +8,6 @@
 # Figures 2 and 3: does the purpose-built-vs-general gap change as barriers
 # increase, for the core (H3/H4) and exploratory BACE components
 # respectively? Colour there marks AI type identity, not significance.
-#
-# No figure for the overall tool-type effect (descriptive_baselines.tex): with
-# only two outcomes and no further breakdown, the table already says
-# everything a two-point dot-and-whisker plot would. No figure for Model
-# severity (H2) either: its table already says everything a plot would.
 
 if (!exists("SETUP_DONE")) {
   .p <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
@@ -69,9 +64,8 @@ save_figure <- function(plot, name, width, height) {
   invisible(NULL)
 }
 
-# Figures use the unabbreviated outcome names: a facet strip has no column
-# header or caption row to supply context the way a table does, so "Attitudes"
-# alone would not say attitudes towards what. Tables keep the short labels.
+# Figures use the unabbreviated outcome names: on a facet strip, "Attitudes"
+# alone would not say attitudes towards what.
 fig_label <- function(s) if (!is.null(s$figure_label)) s$figure_label else s$label
 
 outcome_labels <- vapply(ANALYSIS_SCALES[MODEL_OUTCOMES], fig_label, character(1))
@@ -88,8 +82,7 @@ to_fig_label <- function(x) {
 
 # ---- Figure 1: H1 main effects (concern / treatment-seeking history) -------
 # The predictor's marginal main effect (Yes vs. No), averaged equally over
-# both AI types -- model_0.tex's "Marginal main effect" block -- across the
-# three predictors, faceted by outcome.
+# both AI types, across the three predictors, faceted by outcome.
 
 fig1_dat <- model_0_main_effects
 fig1_dat$predictor <- factor(fig1_dat$predictor, levels = rev(unname(vapply(
@@ -127,8 +120,7 @@ save_figure(fig1, "model_0_predictors", width = 9, height = 3.5)
 # keeps coefficient tables, not the fitted objects) and predicts across the
 # observed BACE range, rather than just the three simple-slopes points, so
 # any change in the gap is visible as a smooth trend rather than three dots.
-# Core and exploratory components get their own figure, same split as Model
-# A's own tables (model_a.tex vs. model_a_exploratory.tex): Figure 2 is the
+# Core and exploratory components get their own figure: Figure 2 is the
 # confirmatory (H3/H4) set; Figure 3 the exploratory components.
 
 bace_interaction_predictions <- function(bace_keys) {

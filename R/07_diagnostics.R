@@ -168,8 +168,6 @@ robust_se_comparison$conclusion_changes <- robust_se_comparison$sig_standard != 
 write_result_csv(residual_diagnostics, "07_residual_diagnostics")
 write_result_csv(robust_se_comparison, "07_robust_se_comparison")
 
-# Header rows split the three model families, the same "\quad"-indented
-# group-row convention as bace_subscales.tex (r2/R/02_reliability.R).
 with_family_headers <- function(df, value_cols) {
   out <- list()
   last_family <- NA

@@ -114,9 +114,8 @@ for (outcome in MODEL_OUTCOMES) {
     )[ifelse(ct$term == interaction_term, "Interaction", ct$term)]
     ct$effect[ct$term == main_term] <- "Predictor (simple effect, general-purpose AI only)"
     # Every term, including the intercept and the age/gender/education
-    # covariates -- discarded from coef0_rows (the focal-term table below)
-    # but kept here so covariate coefficients aren't silently lost, even
-    # though the printed table only shows a subset.
+    # covariates, kept separately from the focal terms in coef0_rows so
+    # covariate coefficients aren't silently lost.
     all_coef0_rows[[length(all_coef0_rows) + 1L]] <- ct
     coef0_rows[[length(coef0_rows) + 1L]] <- ct[ct$term %in% keep_terms, , drop = FALSE]
 
@@ -181,24 +180,11 @@ write_result_csv(model_0_coefficients, "04_model_0_coefficients")
 # Every term (intercept, age/gender/education covariates included) from every
 # fit -- not multiplicity-corrected, since covariates aren't part of any
 # family-of-tests here; for anyone checking what the adjustment covariates
-# actually did, since they're never printed in a manuscript table.
+# actually did.
 write_result_csv(model_0_all_coefficients, "04_model_0_coefficients_full")
 write_result_csv(model_0_slopes, "04_model_0_simple_slopes")
 
-# ---- Table: main effect (H1, confirmatory) and interaction (exploratory), combined ----
-# One table, two labelled blocks, rather than two separate tables: the
-# marginal main effect (does concern/treatment-seeking relate to
-# attitudes/intentions overall, averaged equally across general-purpose and
-# purpose-built ratings -- H1, the paper's confirmatory question) and the ai_type x
-# predictor interaction (does that relationship ALSO differ by tool type --
-# exploratory, per the Present Study section's treatment of general-purpose-
-# vs-purpose-built comparisons). Kept as one block-labelled table rather than a naive merge
-# into a single generic coefficient table: the two blocks are genuinely
-# different quantities (an emmeans marginal contrast vs. a raw interaction
-# coefficient), and collapsing them into ordinary coefficient rows would risk
-# a reader mistaking the interaction row for the population-averaged effect,
-# or vice versa. The group-header-row convention matches the demographic
-# tables' own block-labelling (03_descriptives.R).
+# ---- Table: main effect (H1, confirmatory) and interaction (exploratory) ----
 
 group_header <- function(label) {
   data.frame(Outcome = label, Predictor = "", b = "", ci = "", t = "", df = "",
@@ -240,11 +226,9 @@ write_apa_table(
   )
 )
 
-# No printed table for the purpose-built-vs-general gap at each predictor level:
-# the interaction test above is what answers whether the gap differs by group,
-# and a per-subgroup breakdown invites comparing which subgroup's gap happens
-# to clear p < .05 instead. The underlying numbers are still available in
-# 04_model_0_simple_slopes.csv (written above) for anyone who wants them.
+# The purpose-built-vs-general gap at each predictor level is written to
+# 04_model_0_simple_slopes.csv only: the interaction test is what answers
+# whether the gap differs by group.
 
 message("  fitted ", nrow(model_0_fits), " models across ", length(MODEL_OUTCOMES),
         " outcomes x ", length(CONCERN_PREDICTORS), " predictors")
@@ -264,11 +248,10 @@ if (any(model_0_fits$singular, na.rm = TRUE)) {
 # Same model structure as the three concern/treatment-seeking predictors
 # above (ai_type * predictor + age_c + gender_adj + education_c, by-participant
 # random intercept), but a separate predictor and a separate multiplicity
-# family, per the Data Analysis section: this is a single predictor tested
-# once per outcome, not one of the three CONCERN_PREDICTORS, so it is
-# BH-adjusted across the two outcomes alone -- not pooled with the three
-# concern/treatment-seeking predictors' within-outcome family above -- and
-# reported in its own table rather than as a fourth row in model_0.tex.
+# family: this is a single predictor tested once per outcome, not one of the
+# three CONCERN_PREDICTORS, so it is BH-adjusted across the two outcomes
+# alone -- not pooled with the three concern/treatment-seeking predictors'
+# within-outcome family above.
 #
 # ai_mh_use ("prior use of generative AI for one's own mental health") is not
 # gated behind the concern skip-logic (see 01_load_prepare.R), so this model

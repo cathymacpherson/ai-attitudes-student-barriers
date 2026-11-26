@@ -51,9 +51,8 @@ write_apa_table(
 #
 # Fitting these together rather than as separate models keeps one estimation
 # sample and one variance estimate. ai_mh_use is included because the
-# group-level midpoint means need it; its own coefficient is NOT reported here
-# -- that effect is the exploratory extension of H1 in 04_model_0.R, and
-# printing it twice would state one finding in two places.
+# group-level midpoint means need it; its own coefficient is estimated in
+# 04_model_0.R.
 #
 # Estimated marginal means use weights = "proportional". The default (equal
 # weighting of covariate levels) would average over gender as if the sample
@@ -184,17 +183,13 @@ message("  descriptive baselines: ", paste(
 ))
 
 # ---- BACE x ATAMHS correlations ----------------------------------------------
-# Computed per AI type, since perceptions are measured separately for each,
-# but printed as one combined table (below the loop). Attitudes and
-# intentions only (MODEL_OUTCOMES): the other six ATAMHS subscales are
-# neither computed nor tested here, rather than computed, tested, and then
-# just not displayed. BH correction is applied across every cell shown, in
+# Computed per AI type, since perceptions are measured separately for each.
+# Attitudes and intentions only (MODEL_OUTCOMES): the other six ATAMHS
+# subscales are not tested here. BH correction is applied across every cell shown, in
 # one family per AI type.
 
 atamhs_vars <- MODEL_OUTCOMES
 bace_vars <- paste0("bace_", names(BACE_SUBSCALES))
-# Same short_label / core-vs-exploratory split as bace_subscales.tex
-# (R/02_reliability.R), applied to the printed table below.
 bace_short_labels <- setNames(vapply(BACE_SUBSCALES, function(s) s$short_label, character(1)), bace_vars)
 bace_exploratory <- setNames(vapply(BACE_SUBSCALES, function(s) s$exploratory, logical(1)), bace_vars)
 outcome_short_labels <- c(att = "Attitudes", intent = "Intentions")[atamhs_vars]
@@ -227,18 +222,11 @@ for (at in levels(long$ai_type)) {
     paste0("03_correlations_bace_atamhs_", suffix)
   )
 
-  # BACE components as rows instead of columns, matching bace_subscales.tex.
   focal_matrices[[suffix]] <- t(cell_matrix)
   focal_n[[suffix]] <- sum(!is.na(block$bace_total))
 }
 
-# One table for both AI types (general-purpose and purpose-built measured the same
-# BACE components against the same two outcomes) rather than two identical-
-# shape tables side by side -- multicolumn header, same convention as
-# atamhs_reliability.tex above. Header rows and short_label split original
-# vs. exploratory BACE components, matching bace_subscales.tex
-# (R/02_reliability.R) -- not escape = TRUE here (that would mangle the
-# "\quad" indentation).
+# Not escape = TRUE here: that would mangle the "\quad" indentation.
 focal_rows <- list()
 last_exploratory <- NA
 for (i in seq_along(bace_vars)) {
@@ -259,9 +247,6 @@ for (i in seq_along(bace_vars)) {
   )
 }
 focal_tab <- do.call(rbind, focal_rows)
-# Short column labels -- this table already scopes each pair to its AI type
-# via the multicolumn header, so the full ATAMHS subscale names (used
-# elsewhere, e.g. atamhs_descriptives.tex) would be redundant here.
 names(focal_tab) <- c("BACE component", outcome_short_labels, outcome_short_labels)
 
 write_apa_table(

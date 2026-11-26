@@ -101,8 +101,7 @@ for (outcome in MODEL_OUTCOMES) {
     )[ifelse(ct$term == interaction_term, "Interaction", ct$term)]
     ct$effect[ct$term == sterm] <- "Severity (simple effect, general-purpose AI only)"
     # Every term, including the intercept and the age/gender/education
-    # covariates -- see 04_model_0.R's identical comment for why this is kept
-    # separately from the focal-term table below.
+    # covariates, kept separately from the focal terms (see 04_model_0.R).
     all_coef_rows[[length(all_coef_rows) + 1L]] <- ct
     coef_rows[[length(coef_rows) + 1L]] <- ct[ct$term %in% keep_terms, , drop = FALSE]
 
@@ -189,17 +188,7 @@ write_result_csv(model_severity_slopes, "04_model_severity_simple_slopes")
 write_result_csv(model_severity_main_effect, "04_model_severity_main_effect")
 write_result_csv(model_severity_condition_slopes, "04_model_severity_condition_slopes")
 
-# ---- Table: main effect (H2, confirmatory) and interaction (exploratory), combined ----
-# Same rationale and group-header-row convention as Model 0's combined table
-# (04_model_0.R): the marginal main effect (does severity relate to
-# attitudes/intentions overall, averaged equally across tool types -- H2, the
-# paper's confirmatory question) and the ai_type x severity interaction (does
-# that relationship ALSO differ by tool type -- exploratory, per the Present
-# Study section's treatment of general-purpose-vs-purpose-built comparisons) are
-# genuinely different quantities -- an emtrends marginal slope vs. a raw
-# interaction coefficient -- so they're kept as one table with two labelled
-# blocks rather than either two separate tables or a naive merge into
-# ordinary coefficient rows.
+# ---- Table: main effect (H2, confirmatory) and interaction (exploratory) ----
 
 group_header <- function(label) {
   data.frame(Outcome = label, "Severity measure" = "", b = "", ci = "", t = "",
@@ -241,15 +230,11 @@ write_apa_table(
   )
 )
 
-# No printed table for the severity slope within each tool-type condition, or
-# for the tool-type gap at each severity level: both are decompositions of
-# the ai_type x severity interaction above, sliced two different ways, and
-# the interaction test is what answers whether the gap differs. Printing
-# either breakdown invites comparing which condition/level happens to clear
-# p < .05 as evidence of a real difference instead. The
-# underlying numbers (with t/df) are still in
-# 04_model_severity_condition_slopes.csv and
-# 04_model_severity_simple_slopes.csv for anyone who wants them.
+# The severity slope within each tool-type condition and the tool-type gap at
+# each severity level are written to 04_model_severity_condition_slopes.csv
+# and 04_model_severity_simple_slopes.csv only: both decompose the
+# interaction above, and the interaction test is what answers whether the gap
+# differs.
 
 message("  fitted ", nrow(model_severity_fits), " models across ", length(MODEL_OUTCOMES),
         " outcomes x ", length(SEVERITY_TERM), " severity measures")

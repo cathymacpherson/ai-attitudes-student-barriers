@@ -92,8 +92,7 @@ for (outcome in MODEL_A_OUTCOMES) {
     )[ifelse(ct$term == interaction_term, "Interaction", ct$term)]
     ct$effect[ct$term == bterm] <- "BACE (simple effect, general-purpose AI only)"
     # Every term, including the intercept and the age/gender/education
-    # covariates -- see 04_model_0.R's identical comment for why this is kept
-    # separately from the focal-term table below.
+    # covariates, kept separately from the focal terms (see 04_model_0.R).
     all_coef_rows[[length(all_coef_rows) + 1L]] <- ct
     coef_rows[[length(coef_rows) + 1L]] <- ct[ct$term %in% keep_terms, , drop = FALSE]
 
@@ -115,8 +114,8 @@ for (outcome in MODEL_A_OUTCOMES) {
     )
 
     # BACE slope WITHIN each ai_type condition separately -- the complementary
-    # decomposition of the same interaction to the simple-slopes table below:
-    # that table fixes a BACE level and asks how big the general-vs-purpose-built
+    # decomposition of the same interaction to the simple slopes below:
+    # those fix a BACE level and ask how big the general-vs-purpose-built
     # gap is; this asks, within general-purpose ratings alone and within
     # purpose-built ratings alone, how strongly BACE predicts the outcome.
     cond_trend <- emmeans::emtrends(fit, "ai_type", var = bterm)
@@ -165,13 +164,7 @@ model_a_condition_slopes <- do.call(rbind, condition_slope_rows)
 # which.
 BACE_EXPLORATORY <- vapply(BACE_SUBSCALES, function(s) isTRUE(s$exploratory), logical(1))
 
-# Printed tables below use short_label ("Total", "Stigma-related", ...)
-# instead of the bace_scale column's full label ("BACE total", ...): the
-# "BACE scale" column header and the core/exploratory table split already
-# say what these are, so repeating "BACE"/"(exploratory)" on every row is
-# redundant -- same convention as bace_subscales.tex (r2/R/02_reliability.R).
-# bace_scale itself (full label) is left alone since the CSVs it feeds are
-# meant to stand on their own.
+# Tables use short_label; the CSVs keep the full label in bace_scale.
 BACE_SHORT_LABEL <- setNames(vapply(BACE_SUBSCALES, function(s) s$short_label, character(1)),
                              names(BACE_SUBSCALES))
 model_a_fits$exploratory <- BACE_EXPLORATORY[model_a_fits$bace_key]
@@ -222,24 +215,14 @@ write_result_csv(model_a_slopes, "04_model_a_simple_slopes")
 write_result_csv(model_a_main_effect, "04_model_a_main_effect")
 write_result_csv(model_a_condition_slopes, "04_model_a_condition_slopes")
 
-# Every table below is printed twice -- once for the three core (published,
-# hypothesis-driven) BACE components, once for the three exploratory (our own
-# regroupings) ones -- rather than mixed together, so a reader is never left
-# to work out which rows were confirmatory and which were a post-hoc look.
-# BH correction was already split the same way above.
+# Core and exploratory BACE components are written separately, matching
+# their separate BH families above.
 BACE_GROUPS <- list(
   core        = list(suffix = "", label_suffix = "", label = "core, hypothesis-driven"),
   exploratory = list(suffix = "_exploratory", label_suffix = "-exploratory", label = "exploratory")
 )
 
-# ---- Table: main effect (confirmatory) and interaction (exploratory), combined ----
-# Same rationale and group-header-row convention as Model 0's and Model
-# severity's combined tables: the marginal main effect (does BACE relate to
-# the outcome overall, averaged equally across tool types -- H3/H4, the
-# confirmatory test) and the ai_type x BACE interaction (does that
-# relationship ALSO differ by tool type -- exploratory here, the same as
-# Model 0/severity) are kept as one table with two labelled blocks rather
-# than two separate tables or a naive merge into ordinary coefficient rows.
+# ---- Table: main effect (confirmatory) and interaction (exploratory) --------
 
 group_header <- function(label) {
   data.frame(Outcome = label, "BACE scale" = "", b = "", ci = "", t = "",

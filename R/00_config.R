@@ -109,12 +109,8 @@ BACE_SCALE_MAX <- 3
 # stigma/non-stigma split (Clement et al., 2012).
 # exploratory = TRUE for instrumental/attitudinal/label_avoidance: face-valid
 # regroupings of the non-stigma and stigma items, not validated/published
-# subscales. Model A prints these as two separate tables (core vs.
-# exploratory) so a reader can tell which results are hypothesis-driven and
-# which are a post-hoc look.
-# short_label drops the "BACE"/"(exploratory)" boilerplate from `label`, for
-# use inside a table that already separates core/exploratory with its own
-# group-header rows; `label` is unabbreviated for use everywhere else.
+# subscales.
+# short_label drops the "BACE"/"(exploratory)" boilerplate from `label`.
 BACE_SUBSCALES <- list(
   total     = list(items = 1:30,
                     label = "BACE total", short_label = "Total", exploratory = FALSE),

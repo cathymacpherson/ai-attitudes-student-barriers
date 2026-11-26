@@ -59,9 +59,6 @@ for (key in names(BACE_SUBSCALES)) {
 bace_reliability <- do.call(rbind, rel_rows)
 write_result_csv(bace_reliability, "02_bace_reliability")
 
-# Header rows split the original, hypothesis-driven subscales (Clement et
-# al., 2012) from the exploratory regroupings, so short_label doesn't need to
-# repeat "BACE"/"(exploratory)" on every row.
 bace_table_rows <- list()
 last_exploratory <- NA
 for (i in seq_len(nrow(bace_reliability))) {

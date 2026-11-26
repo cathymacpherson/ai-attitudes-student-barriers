@@ -14,15 +14,15 @@
 #
 # The bounds are not invented here. EQUIVALENCE_BENCHMARKS (00_config.R)
 # carries the same three published stigma effects the a priori power analysis
-# was anchored to, so the power table and this one answer the same question
-# from opposite sides: 06_power_literature.R asks whether the design could
+# was anchored to, so the power analysis and these tests answer the same
+# question from opposite sides: 06_power_literature.R asks whether the design could
 # detect effects of that size, and this step asks whether they can be rejected.
 #
 # Everything is converted to the correlation metric rather than the bounds
 # being converted to each model's raw scale. The ATAMHS outcomes are 1--7 and
 # the BACE components 0--3 with differing SDs, so a raw bound would differ
-# per row; standardising instead makes the bound a constant that can be read
-# off the column header and compared directly with the published r.
+# per row; standardising instead makes the bound a single constant, directly
+# comparable with the published r.
 #
 # Main effects only: the hypotheses (H3, H4) and the published anchors are
 # both about a barriers-to-outcome relationship, not about tool type, and
@@ -77,7 +77,7 @@ if (file.exists(power_results_file)) {
 # ---- Scale of each model: total SD of the outcome, SD of the predictor -------
 # Refit each Model A model to recover its variance components. The outcome SD
 # is sqrt(random intercept + residual), the same total-variance definition
-# descriptive_baselines.tex uses for its d, and the one the power simulation
+# used for d in the descriptive baselines (03_descriptives.R), and the one the power simulation
 # standardised to 1. The predictor SD is taken on that model's own estimation
 # sample, so beta describes the data the coefficient came from.
 scale_rows <- list()
