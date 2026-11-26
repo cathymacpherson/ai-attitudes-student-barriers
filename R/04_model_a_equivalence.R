@@ -208,8 +208,8 @@ write_apa_table(
   equivalence_table,
   file = file.path(TEX_DIR, "model_a_equivalence.tex"),
   caption = paste0(
-    "Equivalence tests of the BACE main effects against the published ",
-    "stigma-related effect sizes the power analysis was anchored to"
+    "Equivalence tests of the BACE main effects against published ",
+    "stigma-related effect sizes"
   ),
   label = "tab:model-a-equivalence",
   align = "llrcrrr",

@@ -216,7 +216,7 @@ write_apa_table(
     effect_block(interaction_rows)
   ),
   file = file.path(TEX_DIR, "model_severity.tex"),
-  caption = "Does self-rated severity/distress relate to attitudes and intentions in general, and does that relationship differ by tool type?",
+  caption = "Current distress and impairment as predictors of attitudes and intentions, by AI tool type",
   label = "tab:model-severity",
   align = "llrcrrcr",
   header = c("Outcome", "Severity measure", "$b$", "95\\% CI", "$t$", "$df$", "$p$", "$r$"),
@@ -318,9 +318,9 @@ model_severity_prior_use_fits <- do.call(rbind, pu_fit_rows)
 model_severity_prior_use_interaction <- do.call(rbind, pu_interaction_rows)
 model_severity_prior_use_slopes <- do.call(rbind, pu_slope_rows)
 
-# BH within outcome across the two severity measures, separately for the
-# interaction and the within-group slopes -- the same family structure the
-# H2 models above use, applied to this separate set of fits.
+# BH within outcome, separately for the interaction (across the two severity
+# measures) and the within-group slopes (across severity measures x prior-use
+# groups).
 model_severity_prior_use_interaction$p_fdr <- NA_real_
 for (oc in unique(model_severity_prior_use_interaction$outcome)) {
   mask <- model_severity_prior_use_interaction$outcome == oc
@@ -364,9 +364,9 @@ write_apa_table(
     pu_block(model_severity_prior_use_slopes, model_severity_prior_use_slopes$ai_mh_use)
   ),
   file = file.path(TEX_DIR, "model_severity_prior_use.tex"),
-  caption = paste0("Does the relationship between symptom severity and attitudes ",
-                   "or intentions depend on prior use of generative AI for one's ",
-                   "own mental health?"),
+  caption = paste0("Current distress and impairment as predictors of attitudes and ",
+                   "intentions, by prior use of generative AI for one's own ",
+                   "mental health"),
   label = "tab:model-severity-prior-use",
   align = "lllrcrrcr",
   header = c("Outcome", "Severity measure", "Prior use", "$b$", "95\\% CI",
@@ -377,7 +377,8 @@ write_apa_table(
     "rather than No. Slopes: $b$ is the estimated slope of the severity item ",
     "(1--10 scale) within that group. $r$ is the effect size $t/\\sqrt{t^2+df}$. ",
     "$p$ values are Benjamini-Hochberg adjusted within outcome, separately within ",
-    "each block, across the two severity measures."
+    "each block: across the two severity measures for the interaction, and across ",
+    "the two severity measures x two prior-use groups for the slopes."
   )
 )
 

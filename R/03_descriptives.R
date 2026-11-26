@@ -252,7 +252,7 @@ names(focal_tab) <- c("BACE component", outcome_short_labels, outcome_short_labe
 write_apa_table(
   focal_tab,
   file = file.path(TEX_DIR, "correlations_bace_atamhs.tex"),
-  caption = "Correlations between BACE components and attitudes/intentions, by AI type",
+  caption = "Zero-order correlations between BACE components and attitudes and intentions, by AI tool type",
   label = "tab:correlations-bace-atamhs",
   align = "lrrrr",
   header = paste(

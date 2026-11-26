@@ -212,7 +212,7 @@ write_apa_table(
     effect_block(interaction0_rows)
   ),
   file = file.path(TEX_DIR, "model_0.tex"),
-  caption = "Does concern or treatment-seeking history relate to attitudes and intentions toward AI mental health tools, and does that relationship differ by tool type?",
+  caption = "Mental health concern and treatment-seeking history as predictors of attitudes and intentions, by AI tool type",
   label = "tab:model-0",
   align = "llrcrrcrr",
   header = c("Outcome", "Predictor", "$b$", "95\\% CI", "$t$", "$df$", "$p$", "$r$"),
@@ -367,9 +367,8 @@ write_apa_table(
   ),
   file = file.path(TEX_DIR, "model_0_prior_ai_use.tex"),
   caption = paste0(
-    "Exploratory extension of H1: does prior use of generative AI for one's ",
-    "own mental health relate to attitudes and intentions toward AI mental ",
-    "health tools, and does that relationship differ by tool type?"
+    "Prior use of generative AI for one's own mental health as a predictor ",
+    "of attitudes and intentions, by AI tool type"
   ),
   label = "tab:model-0-prior-ai-use",
   align = "llrcrrcrr",

@@ -257,7 +257,7 @@ for (grp in names(BACE_GROUPS)) {
     ),
     file = file.path(TEX_DIR, paste0("model_a", spec$suffix, ".tex")),
     caption = sprintf(
-      "Does barrier severity relate to attitudes and intentions in general, and does that relationship differ by tool type? (%s BACE components)",
+      "BACE components as predictors of attitudes and intentions, by AI tool type (%s BACE components)",
       spec$label
     ),
     label = paste0("tab:model-a", spec$label_suffix),
@@ -330,7 +330,7 @@ for (grp in names(BACE_GROUPS)) {
       check.names = FALSE, stringsAsFactors = FALSE
     ),
     file = file.path(TEX_DIR, paste0("model_a_simple_slopes", spec$suffix, ".tex")),
-    caption = sprintf("Purpose-built-vs-general gap at low, typical, and high barrier severity (%s BACE components)", spec$label),
+    caption = sprintf("Purpose-built minus general-purpose difference at low, mean and high barrier severity (%s BACE components)", spec$label),
     label = paste0("tab:model-a-slopes", spec$label_suffix),
     align = "lllrcrrcr",
     header = c("Outcome", "BACE scale", "BACE level", "$b$", "95\\% CI", "$t$", "$df$", "$p$", "$r$"),
