@@ -52,7 +52,7 @@ ATTITUDE_SCALE_MAX <- 7
 SUBSCALES <- list(
   pu        = list(items = 1:4,   label = "Perceived usefulness",             reverse = FALSE),
   peou      = list(items = 5:6,   label = "Perceived ease of use",            reverse = FALSE),
-  att       = list(items = 7:8,   label = "Attitudes", figure_label = "Attitudes towards AI",                        reverse = FALSE),
+  att       = list(items = 7:8,   label = "Attitudes", figure_label = "Attitudes toward AI",                         reverse = FALSE),
   intent    = list(items = 9:10,  label = "Intentions", figure_label = "Intentions to use AI",                       reverse = FALSE),
   trust     = list(items = 11:12, label = "Trust in AI",                      reverse = FALSE),
   privacy   = list(items = 13:14, label = "Privacy concerns",                 reverse = TRUE),

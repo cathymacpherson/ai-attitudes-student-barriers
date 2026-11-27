@@ -51,16 +51,22 @@ fig_theme <- ggplot2::theme_minimal(base_size = 12, base_family = "Times") +
     axis.ticks = ggplot2::element_line(colour = "black", linewidth = 0.4)
   )
 
-# Saves both a vector copy (Overleaf/print) and a PNG (viewing without a PDF
-# reader), and registers both with the stale-output tracker so a figure that
-# stops being generated is removed rather than left behind.
+# Saves a vector copy (Overleaf/print), a PNG (viewing without a PDF reader)
+# and a 600 dpi TIFF (journal submission formats that do not accept PDF or
+# PNG; 600 dpi meets the usual threshold for colour and greyscale artwork),
+# and registers each with the stale-output tracker so a figure that stops
+# being generated is removed rather than left behind.
 save_figure <- function(plot, name, width, height) {
   for (ext in c("pdf", "png")) {
     path <- file.path(FIG_DIR, paste0(name, ".", ext))
     ggplot2::ggsave(path, plot, width = width, height = height, units = "in", dpi = 300)
     record_output(path)
   }
-  message("  wrote ", name, ".pdf / .png")
+  path <- file.path(FIG_DIR, paste0(name, ".tiff"))
+  ggplot2::ggsave(path, plot, width = width, height = height, units = "in",
+                  dpi = 600, compression = "lzw")
+  record_output(path)
+  message("  wrote ", name, ".pdf / .png / .tiff")
   invisible(NULL)
 }
 

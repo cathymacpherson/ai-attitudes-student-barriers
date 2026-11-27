@@ -198,7 +198,7 @@ write_apa_table(
     stringsAsFactors = FALSE
   ),
   file = file.path(TEX_DIR, "atamhs_reliability.tex"),
-  caption = "Internal consistency of the ATAMHS attitudes and behavioural intentions subscales",
+  caption = "Internal consistency of the ATAMHS attitudes and behavioral intentions subscales",
   label = "tab:atamhs-reliability",
   align = "lrrrrrrr",
   header = paste(
