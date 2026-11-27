@@ -20,14 +20,11 @@ raw <- utils::read.csv(DATA_FILE, stringsAsFactors = FALSE, check.names = FALSE)
 
 # ---- Sample selection --------------------------------------------------------
 
-is_self <- tolower(trimws(as.character(raw$participant_type))) == "self"
-n_parents <- sum(!is_self)
+# The dataset contains only students reporting on themselves, so every row is
+# retained.
+raw_p <- raw
 
-keep <- if (DROP_PARENT_RESPONDENTS) is_self else rep(TRUE, nrow(raw))
-raw_p <- raw[keep, , drop = FALSE]
-
-message("  respondents: ", nrow(raw), " (", n_parents,
-        " parent/carer respondents excluded, self-report only)")
+message("  respondents: ", nrow(raw))
 
 # ---- Sample selection flow table --------------------------------------------
 # Documents each filtering/blanking step, so the final n is traceable rather
@@ -38,9 +35,6 @@ add_step <- function(label, n) {
   flow[[length(flow) + 1L]] <<- data.frame(step = label, n = n, stringsAsFactors = FALSE)
 }
 add_step("Cleaned and scored dataset", nrow(raw))
-if (DROP_PARENT_RESPONDENTS) {
-  add_step("Excluded parent/carer respondents", nrow(raw) - n_parents)
-}
 
 participants <- data.frame(
   participant_id = as.character(raw_p$participant_id),
@@ -83,17 +77,6 @@ if (BLANK_OTHER_GENDER) {
   }
 }
 participants$gender_adj <- droplevels(participants$gender_adj)
-
-# GenAI use frequency. Respondents who said "No"/"Not sure" to ever having
-# used GenAI were not shown the frequency item and are scored 0.
-genai_freq <- map_scores(raw_p$gai_s_freq, GENAI_FREQUENCY_SCORES)
-if ("gai_ever" %in% names(raw_p)) {
-  never <- trimws(as.character(raw_p$gai_ever)) %in% c("No", "Not sure")
-  genai_freq[never] <- 0
-}
-participants$genai_freq <- genai_freq
-
-participants$tech_conf <- map_scores(raw_p$tech_s_conf, CONFIDENCE_SCORES)
 
 participants$used_ai_mh <- trimws(as.character(raw_p$gai_s_mh_use)) == "Yes"
 # Factor form for modelling (04_model_0.R's exploratory extension of H1);
@@ -153,43 +136,21 @@ participants$mhs_distress_c <- grand_center(participants$mhs_distress)
 participants$mhs_interference_c <- grand_center(participants$mhs_interference)
 
 # ---- Treatment-seeking status (concern-reporters only) ----------------------
-# mhs_support_history and mhs_seek are shown only to the respondents who
-# reported ever having a concern -- NA here means "not asked", not "No", for
-# everyone else. The two are not mutually exclusive (a respondent who sought
-# support can also report an unmet need), so each is built as its own binary
-# factor rather than folded into one combined
-# category.
+# Sought support and unmet need apply only to respondents who reported ever
+# having a concern -- NA here means "not asked", not "No", for everyone else.
+# The two are not mutually exclusive (a respondent who sought support can also
+# report an unmet need), so each is built as its own binary factor rather than
+# folded into one combined category.
 
 not_concern <- is.na(participants$reported_concern) | participants$reported_concern != "Yes"
 
-support_cols <- paste0("mhs_support_history_", 1:4)  # the four "Yes, ..." checkboxes only
-support_cols <- support_cols[support_cols %in% names(raw_p)]
-sought_checked <- apply(raw_p[, support_cols, drop = FALSE], c(1, 2),
-                        function(v) !is.na(v) && nzchar(trimws(v)))
-sought_support <- apply(sought_checked, 1, any)
-# As for reported_concern above: the "Prefer not to say" checkbox is a refusal,
-# so it becomes NA rather than falling through to "No" because none of the four
-# "Yes, ..." boxes were ticked.
-pnts_col <- "mhs_support_history_6"
-if (pnts_col %in% names(raw_p)) {
-  sought_pnts <- !is.na(raw_p[[pnts_col]]) & nzchar(trimws(raw_p[[pnts_col]]))
-  sought_support[sought_pnts] <- NA
-}
-# Service-list override. A respondent can answer "No" to ever having received
-# professional support and still name concrete mental health services
-# (psychologist, GP, university counsellor) in response to "What types of mental
-# health services have you used?". The named services are the more specific
-# answer, so the checklist is treated as authoritative: naming any service
-# counts as having sought support, including for respondents who declined to
-# answer the global item (NA above).
-service_cols <- paste0("mhs_service_types_", 1:8)  # named services only; excludes
-service_cols <- service_cols[service_cols %in% names(raw_p)]  # Other/Prefer/None
-if (length(service_cols)) {
-  used_service <- apply(raw_p[, service_cols, drop = FALSE], 1,
-                        function(v) any(!is.na(v) & nzchar(trimws(v))))
-  sought_support[used_service] <- TRUE
-}
-
+# mhs_sought_support is derived in the dataset itself from the support-history
+# and service-type checklists, which are not released (see the codebook):
+# "Yes" if any "Yes, ..." support-history option was ticked or any named
+# service was reported, "No" otherwise, and blank for a "Prefer not to say"
+# that names no service.
+sought_raw <- trimws(as.character(raw_p$mhs_sought_support))
+sought_support <- ifelse(sought_raw == "Yes", TRUE, ifelse(sought_raw == "No", FALSE, NA))
 sought_support[not_concern] <- NA
 participants$sought_support <- factor(
   ifelse(is.na(sought_support), NA_character_, ifelse(sought_support, "Yes", "No")),
@@ -238,7 +199,7 @@ for (tool_key in names(TOOLS)) {
   prefix <- paste0("attn_", tool_key, "_s")
   scores <- lapply(ANALYSIS_SCALES, function(s) {
     score_items(raw_by_id, prefix, s$items,
-                reverse = REVERSE_CONCERN_SCALES && s$reverse,
+                reverse = s$reverse,
                 scale_max = ATTITUDE_SCALE_MAX)
   })
   names(scores) <- names(ANALYSIS_SCALES)

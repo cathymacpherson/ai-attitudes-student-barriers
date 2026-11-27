@@ -28,10 +28,6 @@ FIG_DIR <- file.path(OUT_DIR, "figures")
 
 # ---- Sample definition -------------------------------------------------------
 
-# Self-report only: any parent/carer respondents report on a child, a
-# different population and questionnaire target.
-DROP_PARENT_RESPONDENTS <- TRUE
-
 # BACE (Barriers to Access to Care Evaluation) is shown only to respondents
 # who reported ever having a mental health concern -- Qualtrics skip logic,
 # not missing data. The full self-report sample is retained here; a model
@@ -41,25 +37,15 @@ RESTRICT_TO_CONCERN_REPORTERS <- FALSE
 
 # ---- Measures: ATAMHS -------------------------------------------------------
 #
-# Only attitudes and intentions are used as outcomes here (see 04_model_a.R);
-# the other six subscales are scored for the descriptive correlation table in
-# 03_descriptives.R. No SCALE_OVERRIDES: privacy, oversight and environmental
-# concern are not modelled here, so the as-specified two-item privacy scale is
-# fine for a descriptive table.
+# Only the attitudes and intentions subscales are analysed, and only their
+# items are in the dataset; items are numbered as in the full questionnaire.
 
 ATTITUDE_SCALE_MAX <- 7
 
 SUBSCALES <- list(
-  pu        = list(items = 1:4,   label = "Perceived usefulness",             reverse = FALSE),
-  peou      = list(items = 5:6,   label = "Perceived ease of use",            reverse = FALSE),
-  att       = list(items = 7:8,   label = "Attitudes", figure_label = "Attitudes toward AI",                         reverse = FALSE),
-  intent    = list(items = 9:10,  label = "Intentions", figure_label = "Intentions to use AI",                       reverse = FALSE),
-  trust     = list(items = 11:12, label = "Trust in AI",                      reverse = FALSE),
-  privacy   = list(items = 13:14, label = "Privacy concerns",                 reverse = TRUE),
-  oversight = list(items = 15:16, label = "Human oversight preferences",      reverse = TRUE),
-  environ   = list(items = 17:18, label = "Environmental concerns",           reverse = TRUE)
+  att    = list(items = 7:8,  label = "Attitudes",  figure_label = "Attitudes toward AI",  reverse = FALSE),
+  intent = list(items = 9:10, label = "Intentions", figure_label = "Intentions to use AI", reverse = FALSE)
 )
-REVERSE_CONCERN_SCALES <- FALSE
 ANALYSIS_SCALES <- SUBSCALES
 
 MODEL_OUTCOMES <- c("att", "intent")
@@ -163,22 +149,6 @@ GENDER_LEVELS <- c("Male", "Female", "Other or undisclosed")
 # uses gender_adj instead.
 BLANK_OTHER_GENDER <- TRUE
 ADJUSTMENT_COVARIATES <- c("age_c", "gender_adj", "education_c")
-
-GENAI_FREQUENCY_SCORES <- c(
-  "I have only tried it once or twice" = 1,
-  "Less than once per week" = 2,
-  "About once per week" = 3,
-  "Several times per week" = 4,
-  "About once per day" = 5,
-  "Several times per day" = 6
-)
-CONFIDENCE_SCORES <- c(
-  "Not at all confident" = 1,
-  "Slightly confident" = 2,
-  "Moderately confident" = 3,
-  "Very confident" = 4,
-  "Extremely confident" = 5
-)
 
 # ---- Inference ---------------------------------------------------------------
 #
