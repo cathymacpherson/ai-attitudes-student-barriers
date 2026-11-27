@@ -83,6 +83,7 @@ install.packages(c("lme4", "lmerTest", "emmeans", "simr", "ggplot2", "clubSandwi
 | `04_model_0.R` | Mental health concern / treatment-seeking history predictors |
 | `04_model_severity.R` | Continuous symptom-severity predictors |
 | `04_model_a.R` | BACE (barriers to care) predictors |
+| `04_model_a_equivalence.R` | Equivalence tests for the BACE predictors |
 | `05_figures.R` | Figures |
 | `06_power_literature.R` | Literature-anchored a priori power simulation |
 | `07_diagnostics.R` | Residual diagnostics and cluster-robust standard errors |
